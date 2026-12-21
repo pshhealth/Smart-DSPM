@@ -2,7 +2,7 @@
  * api.js — เชื่อมต่อ Google Apps Script Web App หรือ Cloudflare Worker Proxy
  */
 const API_CONFIG = {
-  ENDPOINT_URL: 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec',
+  ENDPOINT_URL: 'https://script.google.com/macros/s/AKfycbziSGAuGd2lVOJEJ9rXuP4kFrSxDjbRxTxfx-IgJ0FPatGNPdf-YU82GBLn2h11XNUA/exec',
   SESSION_KEY: 'dspm_session_token'
 };
 
