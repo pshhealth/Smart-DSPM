@@ -1,0 +1,19 @@
+{
+  "name": "DSPM Smart Screening System",
+  "short_name": "DSPM System",
+  "description": "ระบบคัดกรองและติดตามพัฒนาการเด็ก DSPM สำหรับสถานพยาบาล",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0f766e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
