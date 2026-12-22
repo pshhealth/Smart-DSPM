@@ -30,7 +30,7 @@
     .icon-md { width: 20px; height: 20px; stroke-width: 2; flex-shrink: 0; }
     .icon-lg { width: 24px; height: 24px; stroke-width: 2; flex-shrink: 0; }
 
-    /* Toast (มุมล่างขวา) */
+    /* Toast */
     #toast-container { position: fixed; bottom: 18px; right: 18px; z-index: 9999; display: flex; flex-direction: column-reverse; gap: 10px; max-width: 390px; width: calc(100% - 36px); pointer-events: none; }
     .toast-item { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-radius: 12px; background: #fff; color: var(--text); font-weight: 500; box-shadow: 0 12px 28px rgba(15,23,42,.16); border-left: 4px solid var(--primary); animation: toastIn .22s ease, toastOut .25s ease 3.2s forwards; }
     .toast-item.success { border-left-color: var(--success); } .toast-item.error { border-left-color: var(--danger); } .toast-item.warning { border-left-color: var(--warning); }
@@ -155,7 +155,7 @@
     <div class="card">
       <div class="card-header">
         <div class="card-title"><i data-lucide="sparkles" class="icon-md"></i>ประเมินพัฒนาการเบื้องต้นสำหรับผู้ปกครอง</div>
-        <span class="badge b-info"><i data-lucide="book-open" class="icon-sm"></i>อ้างอิงคู่มือ DSPM (AG01–AG23)</span>
+        <span class="badge b-info"><i data-lucide="book-open" class="icon-sm"></i>อ้างอิงตามคู่มือ DSPM (AG01–AG23)</span>
       </div>
       <div class="grid-4">
         <div class="field"><label>วันเดือนปีเกิดของเด็ก (dd/mm/yyyy)</label><input type="text" id="parent-dob" placeholder="dd/mm/yyyy" maxlength="10" oninput="formatThaiDateInput(this); updateParentAge();" /></div>
@@ -178,7 +178,7 @@
       <div class="card-header" style="justify-content:center;flex-direction:column;text-align:center;">
         <div class="logo-preview-box"><img src="./icon-512.png" alt="Smart DSPM Logo" class="brand-logo-img" /></div>
         <div class="card-title" style="font-size:19.8px;">เข้าสู่ระบบเจ้าหน้าที่ DSPM</div>
-        <div style="font-size:13.75px;color:var(--muted);">บัญชีเริ่มต้น: admin / 12345678</div>
+        <div style="font-size:13.75px;color:var(--muted);"> </div>
       </div>
       <form onsubmit="handleLoginSubmit(event)">
         <div class="field"><label>ชื่อผู้ใช้หรืออีเมล</label><input type="text" id="login-email" placeholder="admin หรืออีเมลเจ้าหน้าที่" required /></div>
@@ -196,7 +196,7 @@
       <button class="nav-item" data-tab="screen" onclick="showTab('screen')"><i data-lucide="clipboard-check" class="icon-md"></i><span>ประเมิน DSPM</span></button>
       <button class="nav-item" data-tab="records" onclick="showTab('records')"><i data-lucide="table-properties" class="icon-md"></i><span>บันทึกการคัดกรอง</span></button>
       <button class="nav-item" data-tab="followup" onclick="showTab('followup')"><i data-lucide="calendar-clock" class="icon-md"></i><span>ติดตาม/นัดหมาย</span></button>
-      <button class="nav-item" data-tab="reports" onclick="showTab('reports')"><i data-lucide="file-text" class="icon-md"></i><span>รายงาน A4 / รายบุคคล</span></button>
+      <button class="nav-item" data-tab="reports" onclick="showTab('reports')"><i data-lucide="file-text" class="icon-md"></i><span>Download รายงาน</span></button>
       <div class="nav-divider"></div>
       <button class="nav-item" data-tab="settings" onclick="showTab('settings')"><i data-lucide="settings" class="icon-md"></i><span>ตั้งค่า</span></button>
       <button class="nav-item" style="margin-top:auto;" onclick="doLogout()"><i data-lucide="log-out" class="icon-md"></i><span>ออกจากระบบ</span></button>
@@ -230,7 +230,7 @@
           <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="layers" class="icon-md"></i>ช่วงอายุหลัก (9, 18, 30, 42, 60 ด.)</div></div><canvas id="chart-age" height="220"></canvas></div>
         </div>
         <div class="card">
-          <div class="card-header"><div class="card-title"><i data-lucide="layout-grid" class="icon-md"></i>สรุปช่วงอายุหลักที่เจ้าหน้าที่คัดกรอง (รูปแบบการ์ด)</div></div>
+          <div class="card-header"><div class="card-title"><i data-lucide="layout-grid" class="icon-md"></i>สรุปช่วงอายุหลักที่เจ้าหน้าที่คัดกรอง</div></div>
           <div id="dash-age-cards" class="age-card-grid"></div>
         </div>
       </section>
@@ -255,6 +255,25 @@
             </div>
           </form>
         </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="file-spreadsheet" class="icon-md"></i>นำเข้าข้อมูลทะเบียนเด็ก (CSV)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" onclick="downloadChildrenTemplate()">
+                <i data-lucide="download" class="icon-sm"></i><span>ดาวน์โหลดไฟล์ตัวอย่าง</span>
+              </button>
+              <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+                <i data-lucide="upload" class="icon-sm"></i><span>เลือกไฟล์นำเข้า</span>
+                <input type="file" accept=".csv,text/csv,.xlsx,.xls" class="hidden" onchange="handleImportChildrenCSV(event)" />
+              </label>
+            </div>
+          </div>
+          <div style="font-size:13.5px;color:var(--muted);">
+            หัวคอลัมน์ที่รองรับ: <b>CID, FirstName, LastName, Gender, BirthDate (dd/mm/yyyy หรือ yyyy-mm-dd), ParentName, ParentPhone, Address</b> · ระบบจะข้ามรายการที่ CID ซ้ำให้อัตโนมัติ
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-header"><div class="card-title"><i data-lucide="list" class="icon-md"></i>รายชื่อเด็กในระบบ (ปกปิด CID ตาม PDPA)</div></div>
           <div class="table-wrap"><table><thead><tr><th>ชื่อ-สกุล</th><th>CID</th><th>วันเกิด</th><th>อายุปัจจุบัน</th><th>ผู้ปกครอง</th><th>จัดการ</th></tr></thead><tbody id="children-tbody"></tbody></table></div>
@@ -337,7 +356,7 @@
         <div id="a4-report-preview" class="a4-paper"></div>
       </section>
 
-      <!-- Settings (Logo + GAS + Import Master + Register Staff Admin) -->
+      <!-- Settings -->
       <section id="tab-settings" class="tab-pane hidden">
         <div class="grid-2">
           <div class="card">
@@ -682,7 +701,7 @@
       let fl = state.visits.filter(isCoreStaffVisit); let sub = `ช่วงอายุหลัก · ปี พ.ศ. ${+yr+543}`;
       if (type==='month') { fl = fl.filter(v => String(v.VisitDate||'').startsWith(`${yr}-${mo}`)); sub = `รายเดือน ${MONTH_NAMES[mo]} พ.ศ. ${+yr+543}`; }
       else if (type==='year') { fl = fl.filter(v => String(v.VisitDate||'').startsWith(`${yr}-`)); }
-      box.innerHTML = `<div class="a4-header"><div class="a4-brand"><div class="brand-logo-wrap"><img src="${logo}" class="brand-logo-img"/></div><div><div class="a4-title">รายงานสรุปผลการคัดกรอง DSPM (A4)</div><div class="a4-sub">${sub}</div></div></div><div class="a4-sub">พิมพ์เมื่อ ${toThaiDate(new Date())}</div></div><div class="age-card-grid">${CORE_AGES.map(ag=>{const rows=fl.filter(v=>v.DSPMAgeGroup===ag.code), p=rows.filter(v=>v.OverallResult==='ผ่าน').length, f=rows.length-p, pct=rows.length?Math.round((p/rows.length)*100):0; return `<div class="age-report-card"><div class="age-card-top"><div><div class="age-card-code">${ag.label}</div><div class="age-card-sub">${ag.code}</div></div><span class="badge b-info">${pct}%</span></div><div class="age-card-metrics"><div><div class="metric-num">${rows.length}</div><div class="metric-txt">ตรวจ</div></div><div><div class="metric-num" style="color:var(--success);">${p}</div><div class="metric-txt">ผ่าน</div></div><div><div class="metric-num" style="color:var(--warning);">${f}</div><div class="metric-txt">ล่าช้า</div></div></div></div>`;}).join('')}</div>`;
+      box.innerHTML = `<div class="a4-header"><div class="a4-brand"><div class="brand-logo-wrap"><img src="${logo}" class="brand-logo-img"/></div><div><div class="a4-title">รายงานสรุปผลการคัดกรอง DSPM</div><div class="a4-sub">${sub}</div></div></div><div class="a4-sub">พิมพ์เมื่อ ${toThaiDate(new Date())}</div></div><div class="age-card-grid">${CORE_AGES.map(ag=>{const rows=fl.filter(v=>v.DSPMAgeGroup===ag.code), p=rows.filter(v=>v.OverallResult==='ผ่าน').length, f=rows.length-p, pct=rows.length?Math.round((p/rows.length)*100):0; return `<div class="age-report-card"><div class="age-card-top"><div><div class="age-card-code">${ag.label}</div><div class="age-card-sub">${ag.code}</div></div><span class="badge b-info">${pct}%</span></div><div class="age-card-metrics"><div><div class="metric-num">${rows.length}</div><div class="metric-txt">ตรวจ</div></div><div><div class="metric-num" style="color:var(--success);">${p}</div><div class="metric-txt">ผ่าน</div></div><div><div class="metric-num" style="color:var(--warning);">${f}</div><div class="metric-txt">ล่าช้า</div></div></div></div>`;}).join('')}</div>`;
     }
     async function exportElementToA4PDF(id, name) {
       const el = document.getElementById(id); if (!el || !window.html2canvas || !window.jspdf) return showToast('ไม่สามารถสร้าง PDF ได้', 'error');
@@ -706,6 +725,46 @@
       const res = await apiCall({ action: 'saveChild', ChildID: document.getElementById('child-id').value, CID: document.getElementById('child-cid').value, FirstName: document.getElementById('child-fname').value.trim(), LastName: document.getElementById('child-lname').value.trim(), Gender: document.getElementById('child-gender').value, BirthDate: dobIso, ParentName: document.getElementById('child-parent').value.trim(), ParentPhone: document.getElementById('child-phone').value.trim(), Address: document.getElementById('child-address').value.trim(), StaffID: state.user?.UserID || '' }, 'กำลังบันทึกข้อมูลเด็ก...');
       if (!res.ok) return showToast(res.error || 'บันทึกไม่สำเร็จ', 'error'); showToast('บันทึกข้อมูลเด็กเรียบร้อย', 'success'); resetChildForm(); await loadAllData();
     }
+
+    function downloadChildrenTemplate() {
+      const header = 'CID,FirstName,LastName,Gender,BirthDate,ParentName,ParentPhone,Address\n';
+      const sample = '1100100123456,เด็กชายสมชาย,ใจดี,ชาย,15/06/2024,นางสมหญิง ใจดี,0812345678,ต.โพสาวหาญ อ.อุทัย จ.พระนครศรีอยุธยา\n';
+      const blob = new Blob(['\uFEFF' + header + sample], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'smart-dspm-children-template.csv'; a.click(); URL.revokeObjectURL(a.href);
+    }
+    function parseCSVLine(line) {
+      const result = []; let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === ',' && !inQuotes) { result.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+      result.push(cur.trim()); return result;
+    }
+    async function handleImportChildrenCSV(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      const text = (await file.text()).replace(/^\uFEFF/, '');
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return showToast('ไฟล์ CSV ไม่มีข้อมูลรายการ', 'warning');
+      const headers = parseCSVLine(lines[0]).map(h => h.trim());
+      const items = lines.slice(1).map(line => {
+        const cols = parseCSVLine(line); const obj = {};
+        headers.forEach((h, i) => { obj[h] = (cols[i] || '').trim(); });
+        if (obj.BirthDate) { const iso = toIsoDate(obj.BirthDate); if (iso) obj.BirthDate = iso; }
+        return obj;
+      });
+      let imported = 0, skipped = 0;
+      for (let i = 0; i < items.length; i += 100) {
+        const res = await apiCall({ action: 'importChildren', items: items.slice(i, i + 100), StaffID: state.user?.UserID || '' }, `กำลังนำเข้าทะเบียนเด็ก (${Math.min(i + 100, items.length)}/${items.length})...`);
+        if (!res.ok) return showToast(res.error || 'นำเข้าไม่สำเร็จ', 'error');
+        imported += res.imported || 0; skipped += res.skipped || 0;
+      }
+      event.target.value = '';
+      showToast(`นำเข้าสำเร็จ ${imported} คน (ข้าม/ซ้ำ ${skipped} รายการ)`, 'success');
+      await loadAllData();
+    }
+
     function updateParentAge() {
       const info = calcAge(document.getElementById('parent-dob').value, document.getElementById('parent-visit-date').value);
       if (!info) { document.getElementById('parent-child-age').value = ''; document.getElementById('parent-age-display').value = ''; return; }
