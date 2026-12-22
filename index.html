@@ -3,1087 +3,1078 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart DSPM | ระบบคัดกรองและติดตามพัฒนาการเด็ก</title>
+  <title>Smart DSPM — ระบบคัดกรองและติดตามพัฒนาการเด็กปฐมวัย</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0D6E6E" />
+  <meta name="theme-color" content="#087e83" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
-      --primary: #0D6E6E;
-      --primary-dark: #095252;
-      --blue: #1D6FA5;
-      --bg: #F2F7F9;
-      --card: #FFFFFF;
-      --text: #163038;
-      --muted: #5B737A;
-      --border: #D9E5E8;
-      --success: #16A34A;
-      --warning: #D97706;
-      --danger: #DC2626;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(13, 110, 110, 0.08);
+      --primary: #087e83;
+      --primary-dark: #066367;
+      --primary-soft: #e6f4f4;
+      --bg: #f4f7f7;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #0284c7;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
     }
-    * { box-sizing: border-box; font-family: 'Bai Jamjuree', sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Bai Jamjuree', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: 14px; }
     .hidden { display: none !important; }
 
-    /* Buttons & Inputs */
-    .btn {
-      border: none; border-radius: 8px; padding: 9px 15px; font-weight: 600;
-      cursor: pointer; transition: 0.15s; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--blue)); color: #fff; }
-    .btn-primary:hover { filter: brightness(1.06); }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: #EDF5F7; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
-
-    input, select, textarea {
-      width: 100%; padding: 8px 11px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 13.5px; color: var(--text); background: #fff;
-    }
-    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(13,110,110,0.2); border-color: var(--primary); }
-    label { display: block; font-weight: 600; font-size: 12.5px; margin-bottom: 4px; color: var(--text); }
-
-    /* Top Header (Parent Portal) */
-    .topbar {
-      background: linear-gradient(135deg, var(--primary), var(--blue));
-      color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
-      box-shadow: var(--shadow);
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; }
-    .container { max-width: 1120px; margin: 24px auto; padding: 0 20px; }
-
-    /* Card & Grid */
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px;
-    }
-    .card h3 { margin: 0 0 12px; font-size: 16px; color: var(--primary-dark); }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .stat-card {
-      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary);
-      border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow);
-    }
-    .stat-card.blue { border-left-color: var(--blue); }
-    .stat-card.warn { border-left-color: var(--warning); }
-    .stat-card.danger { border-left-color: var(--danger); }
-    .stat-card.ok { border-left-color: var(--success); }
-    .stat-val { font-size: 26px; font-weight: 700; color: var(--text); }
-    .stat-lbl { font-size: 12px; color: var(--muted); }
-
-    /* Staff Layout (Sidebar Desktop First) */
-    .app-shell { display: flex; min-height: 100vh; }
-    .sidebar {
-      width: 250px; background: linear-gradient(180deg, #094D50, #124C73);
-      color: #fff; padding: 18px 12px; display: flex; flex-direction: column; flex-shrink: 0;
-    }
-    .sidebar .brand { padding: 4px 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.15); margin-bottom: 12px; }
-    .nav-btn {
-      width: 100%; text-align: left; background: transparent; color: rgba(255,255,255,0.88);
-      border: none; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13.5px;
-      margin-bottom: 4px; font-weight: 500;
-    }
-    .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.16); color: #fff; font-weight: 600; }
-    .sidebar-footer { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 12px; font-size: 12px; }
-    .main-area { flex: 1; padding: 22px 26px; overflow-x: auto; }
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    .page-header h2 { margin: 0; font-size: 21px; color: var(--primary-dark); }
-
-    /* Tables & Badges */
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    th { background: #E9F3F5; color: var(--primary-dark); font-weight: 600; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; }
-    .b-pass { background: #DCFCE7; color: #166534; }
-    .b-delay { background: #FEE2E2; color: #991B1B; }
-    .b-warn { background: #FEF3C7; color: #92400E; }
-    .b-info { background: #DBEAFE; color: #1E40AF; }
-    .b-crit { background: #0D6E6E; color: #fff; }
-
-    /* Skill evaluation row */
-    .skill-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #FAFCFD;
-    }
-    .radio-grp { display: flex; gap: 8px; flex-shrink: 0; }
-    .radio-grp label { display: flex; align-items: center; gap: 4px; margin: 0; cursor: pointer; font-weight: 500; }
-    .radio-grp input { width: auto; }
+    /* Icons */
+    .icon-sm { width: 16px; height: 16px; stroke-width: 2; flex-shrink: 0; }
+    .icon-md { width: 18px; height: 18px; stroke-width: 2; flex-shrink: 0; }
+    .icon-lg { width: 22px; height: 22px; stroke-width: 2; flex-shrink: 0; }
 
     /* Toast */
-    #toast-container { position: fixed; top: 18px; right: 18px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
-    .toast {
-      padding: 11px 16px; border-radius: 8px; color: #fff; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-      background: var(--primary); min-width: 240px;
+    #toast-container {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+      width: calc(100% - 36px);
+      pointer-events: none;
     }
-    .toast.error { background: var(--danger); }
-    .toast.success { background: var(--success); }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex;
-      align-items: center; justify-content: center; z-index: 5000; padding: 16px;
+    .toast-item {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      border-left: 4px solid var(--primary);
+      animation: toastIn 0.22s ease, toastOut 0.25s ease 3.2s forwards;
     }
-    .modal { background: #fff; border-radius: 12px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 22px; }
+    .toast-item.success { border-left-color: var(--success); }
+    .toast-item.error   { border-left-color: var(--danger); }
+    .toast-item.warning { border-left-color: var(--warning); }
+    .toast-item.info    { border-left-color: var(--primary); }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(22px); } }
 
-    /* Print A4 */
-    @media print {
-      body { background: #fff; }
-      .sidebar, .no-print, .topbar { display: none !important; }
-      .main-area { padding: 0; }
-      .card { box-shadow: none; border: none; padding: 0; }
+    /* Layout */
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--primary); }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: calc(100vh - 63px);
+    }
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 63px;
+      height: calc(100vh - 63px);
+      overflow-y: auto;
+    }
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 500;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .nav-item:hover { background: var(--primary-soft); color: var(--primary); }
+    .nav-item.active { background: var(--primary); color: #fff; }
+    .nav-divider { height: 1px; background: var(--border); margin: 8px 4px; }
+
+    .main-content { padding: 20px; max-width: 1200px; width: 100%; margin: 0 auto; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .kpi-val { font-size: 22px; font-weight: 700; line-height: 1.1; }
+    .kpi-lbl { font-size: 12.5px; color: var(--muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .b-info { background: #e0f2fe; color: #0369a1; }
+    .b-success { background: #d1fae5; color: #047857; }
+    .b-warning { background: #fef3c7; color: #b45309; }
+    .b-danger { background: #fee2e2; color: #b91c1c; }
+    .b-primary { background: var(--primary-soft); color: var(--primary); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+    .skill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #fcfdfd;
+    }
+    .radio-grp { display: flex; gap: 10px; flex-shrink: 0; padding-top: 2px; }
+    .radio-grp label {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border: 1px solid var(--border); border-radius: 8px;
+      background: #fff; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+
+    .auth-wrap {
+      max-width: 440px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-item { width: auto; white-space: nowrap; }
+      .nav-divider { display: none; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .skill-row { flex-direction: column; }
     }
   </style>
 </head>
 <body>
+  <div id="toast-container"></div>
 
-<div id="toast-container"></div>
-
-<!-- ==================== 1. PARENT PORTAL (หน้าแรก ไม่บันทึกข้อมูล) ==================== -->
-<section id="view-parent">
+  <!-- Topbar -->
   <header class="topbar">
-    <div class="brand">🩺 Smart DSPM <span style="font-size:13px;font-weight:400;opacity:.9;">| ประเมินพัฒนาการเด็กปฐมวัย</span></div>
-    <button class="btn btn-outline" onclick="openStaffAuth()">🔐 สำหรับเจ้าหน้าที่</button>
+    <div class="brand">
+      <div class="brand-badge"><i data-lucide="baby" class="icon-lg"></i></div>
+      <div>
+        <div>Smart DSPM</div>
+        <div style="font-size:11px;font-weight:500;color:var(--muted);">คัดกรองและติดตามพัฒนาการเด็กปฐมวัย</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-sm" id="btn-mode-parent" onclick="switchPortal('parent')">
+        <i data-lucide="users" class="icon-sm"></i><span>หน้าผู้ปกครอง</span>
+      </button>
+      <button class="btn btn-sm btn-primary" id="btn-mode-staff" onclick="switchPortal('staff')">
+        <i data-lucide="shield-check" class="icon-sm"></i><span>สำหรับเจ้าหน้าที่</span>
+      </button>
+      <span id="user-pill" class="badge b-primary hidden"></span>
+    </div>
   </header>
 
-  <div class="container">
+  <!-- PARENT PORTAL -->
+  <main id="portal-parent" class="main-content">
     <div class="card">
-      <h3>ประเมินพัฒนาการลูกน้อยเบื้องต้นด้วยตนเอง (สำหรับผู้ปกครอง)</h3>
-      <p style="margin:0 0 14px;color:var(--muted);">
-        กรอกวันเดือนปีเกิดของเด็ก ระบบจะคำนวณช่วงอายุ DSPM ทั้ง 23 ช่วงโดยอัตโนมัติ
-        <strong>ไม่มีการบันทึกข้อมูลส่วนบุคคลหรือผลประเมินลงระบบ</strong>
-      </p>
+      <div class="card-header">
+        <div class="card-title"><i data-lucide="sparkles" class="icon-md"></i>ประเมินพัฒนาการเบื้องต้นสำหรับผู้ปกครอง</div>
+        <span class="badge b-info"><i data-lucide="book-open" class="icon-sm"></i>อ้างอิงคู่มือ DSPM (AG01–AG23)</span>
+      </div>
       <div class="grid-3">
-        <div>
+        <div class="field">
           <label>วันเดือนปีเกิดของเด็ก</label>
-          <input type="date" id="p-dob" onchange="calcParentAge()" />
+          <input type="date" id="parent-dob" onchange="updateParentAge()" />
         </div>
-        <div>
+        <div class="field">
           <label>วันที่ประเมิน</label>
-          <input type="date" id="p-evaldate" onchange="calcParentAge()" />
+          <input type="date" id="parent-visit-date" onchange="updateParentAge()" />
         </div>
-        <div>
-          <label>ช่วงอายุ DSPM (เลือกดูได้ทุกช่วง)</label>
-          <select id="p-agegroup" onchange="renderParentForm()"></select>
-        </div>
-      </div>
-      <div id="p-age-info" style="margin-top:12px;"></div>
-    </div>
-
-    <div class="card">
-      <h3 id="p-form-title">แบบประเมินพัฒนาการ 5 ด้าน (GM, FM, RL, EL, PS)</h3>
-      <div id="p-skills-list"></div>
-      <div style="margin-top:14px;display:flex;gap:10px;">
-        <button class="btn btn-primary" onclick="evaluateParentForm()">📊 ดูผลการประเมินเบื้องต้น</button>
-        <button class="btn btn-outline" onclick="renderParentForm()">ล้างคำตอบ</button>
-      </div>
-      <div id="p-result" style="margin-top:16px;"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ==================== 2. STAFF AUTH (LOGIN / REGISTER / RESET) ==================== -->
-<section id="view-auth" class="hidden">
-  <header class="topbar">
-    <div class="brand">🩺 Smart DSPM | ระบบเจ้าหน้าที่</div>
-    <button class="btn btn-outline" onclick="switchRoot('view-parent')">← กลับหน้าผู้ปกครอง</button>
-  </header>
-  <div class="container" style="max-width:440px;">
-    <div class="card" id="auth-login-box">
-      <h3>เข้าสู่ระบบเจ้าหน้าที่</h3>
-      <div style="margin-bottom:10px;">
-        <label>อีเมล หรือ ชื่อผู้ใช้</label>
-        <input type="text" id="login-email" placeholder="admin@healthunit.local" />
-      </div>
-      <div style="margin-bottom:14px;">
-        <label>รหัสผ่าน</label>
-        <input type="password" id="login-pass" placeholder="••••••••" />
-      </div>
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doLogin()">เข้าสู่ระบบ</button>
-      <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:12.5px;">
-        <a href="#" onclick="toggleAuthBox('register');return false;" style="color:var(--blue);">ลงทะเบียนเจ้าหน้าที่ใหม่</a>
-        <a href="#" onclick="toggleAuthBox('reset');return false;" style="color:var(--muted);">ลืมรหัสผ่าน?</a>
-      </div>
-      <p style="font-size:11.5px;color:var(--muted);margin-top:12px;">
-        บัญชี Admin เริ่มต้นหลังรัน <code>setupDatabase()</code>: <b>admin</b> / <b>Admin@1234</b>
-      </p>
-    </div>
-
-    <div class="card hidden" id="auth-register-box">
-      <h3>ลงทะเบียนเจ้าหน้าที่ใหม่</h3>
-      <div style="margin-bottom:10px;">
-        <label>ชื่อ-นามสกุล</label>
-        <input type="text" id="reg-name" />
-      </div>
-      <div style="margin-bottom:10px;">
-        <label>อีเมล</label>
-        <input type="email" id="reg-email" />
-      </div>
-      <div style="margin-bottom:14px;">
-        <label>รหัสผ่าน</label>
-        <input type="password" id="reg-pass" />
-      </div>
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doRegister()">ลงทะเบียน</button>
-      <div style="margin-top:10px;text-align:center;">
-        <a href="#" onclick="toggleAuthBox('login');return false;">← กลับหน้าเข้าสู่ระบบ</a>
-      </div>
-    </div>
-
-    <div class="card hidden" id="auth-reset-box">
-      <h3>ขอรีเซ็ตรหัสผ่าน</h3>
-      <div style="margin-bottom:14px;">
-        <label>อีเมลที่ใช้ลงทะเบียน</label>
-        <input type="email" id="reset-email" />
-      </div>
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="doResetPassword()">ส่งคำขอ</button>
-      <div style="margin-top:10px;text-align:center;">
-        <a href="#" onclick="toggleAuthBox('login');return false;">← กลับหน้าเข้าสู่ระบบ</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ==================== 3. STAFF PORTAL (SIDEBAR NAVIGATION) ==================== -->
-<section id="view-staff" class="app-shell hidden">
-  <aside class="sidebar">
-    <div class="brand">🩺 Smart DSPM</div>
-    <button class="nav-btn active" onclick="showTab('dashboard', this)">📊 แดชบอร์ดภาพรวม</button>
-    <button class="nav-btn" onclick="showTab('children', this)">👶 ทะเบียนเด็ก</button>
-    <button class="nav-btn" onclick="showTab('screening', this)">📝 ตรวจพัฒนาการ DSPM</button>
-    <button class="nav-btn" onclick="showTab('followups', this)">📅 ติดตาม & นัดหมาย</button>
-    <button class="nav-btn" onclick="showTab('reports', this)">🖨️ รายงาน & PDF A4</button>
-    <button class="nav-btn" onclick="showTab('import', this)">📥 นำเข้าคู่มือ DSPM</button>
-    <div class="sidebar-footer">
-      <div id="staff-user-label" style="margin-bottom:8px;opacity:.9;"></div>
-      <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center;" onclick="doLogout()">ออกจากระบบ</button>
-    </div>
-  </aside>
-
-  <main class="main-area">
-    <!-- TAB: DASHBOARD -->
-    <div id="tab-dashboard" class="tab-pane">
-      <div class="page-header">
-        <h2>แดชบอร์ดภาพรวมหน่วยบริการ</h2>
-        <button class="btn btn-outline no-print" onclick="loadAllData()">🔄 รีเฟรชข้อมูล</button>
-      </div>
-      <div class="card no-print">
-        <div class="grid-4">
-          <div><label>วันที่เริ่มต้น</label><input type="date" id="f-start" onchange="renderDashboard()" /></div>
-          <div><label>วันที่สิ้นสุด</label><input type="date" id="f-end" onchange="renderDashboard()" /></div>
-          <div><label>ช่วงอายุ DSPM</label><select id="f-age" onchange="renderDashboard()"></select></div>
-          <div>
-            <label>ผลการคัดกรอง</label>
-            <select id="f-result" onchange="renderDashboard()">
-              <option value="">ทั้งหมด</option>
-              <option value="ผ่าน">ผ่าน</option>
-              <option value="สงสัยล่าช้า">สงสัยล่าช้า</option>
-            </select>
-          </div>
+        <div class="field">
+          <label>ช่วงอายุตามคู่มือ DSPM</label>
+          <input type="text" id="parent-age-display" readonly placeholder="เลือกวันเกิดเพื่อคำนวณอัตโนมัติ" />
         </div>
       </div>
-
-      <div class="grid-4" id="dash-stats" style="margin-bottom:16px;"></div>
-
-      <div class="grid-2">
-        <div class="card"><h3>สัดส่วนผลการคัดกรอง (Visit)</h3><canvas id="chartResult" height="190"></canvas></div>
-        <div class="card"><h3>แนวโน้มการคัดกรองรายเดือน</h3><canvas id="chartMonthly" height="190"></canvas></div>
+      <div id="parent-crit-banner" class="hidden" style="margin-bottom:10px;">
+        <span class="badge b-warning"><i data-lucide="star" class="icon-sm"></i>ช่วงวัยคัดกรองสำคัญ (Critical Age)</span>
       </div>
-      <div class="grid-2">
-        <div class="card"><h3>ผลแยกตามพัฒนาการ 5 ด้าน</h3><canvas id="chartDomain" height="190"></canvas></div>
-        <div class="card"><h3>สถานะการติดตาม (Follow-up)</h3><canvas id="chartFollow" height="190"></canvas></div>
+      <div id="parent-skills-list"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
+        <button class="btn btn-primary" onclick="evaluateParentForm()">
+          <i data-lucide="check-circle-2" class="icon-sm"></i><span>สรุปผลการประเมินเบื้องต้น</span>
+        </button>
       </div>
     </div>
-
-    <!-- TAB: CHILDREN -->
-    <div id="tab-children" class="tab-pane hidden">
-      <div class="page-header">
-        <h2>ทะเบียนเด็ก (1 คน = 1 แถว)</h2>
-        <button class="btn btn-primary" onclick="openChildModal()">+ ลงทะเบียนเด็กใหม่</button>
-      </div>
-      <div class="card">
-        <div class="grid-2" style="margin-bottom:12px;">
-          <input type="text" id="child-search" placeholder="ค้นหาด้วย CID, ชื่อ หรือ นามสกุล..." oninput="renderChildrenTable()" />
-        </div>
-        <table>
-          <thead>
-            <tr><th>CID (Masked)</th><th>ชื่อ-นามสกุล</th><th>เพศ</th><th>วันเกิด (อายุปัจจุบัน)</th><th>ผู้ปกครอง</th><th>จัดการ</th></tr>
-          </thead>
-          <tbody id="children-tbody"></tbody>
-        </table>
-      </div>
-      <div id="child-profile-box" class="card hidden"></div>
-    </div>
-
-    <!-- TAB: SCREENING -->
-    <div id="tab-screening" class="tab-pane hidden">
-      <div class="page-header"><h2>ตรวจคัดกรองพัฒนาการ DSPM (1 Visit = 1 แถว)</h2></div>
-      <div class="card">
-        <div class="grid-3">
-          <div>
-            <label>เลือกเด็ก (ค้นหาจากทะเบียน)</label>
-            <select id="sc-child" onchange="onSelectScreeningChild()"></select>
-          </div>
-          <div>
-            <label>วันที่ตรวจ</label>
-            <input type="date" id="sc-date" onchange="onSelectScreeningChild()" />
-          </div>
-          <div>
-            <label>ประเภทการตรวจ</label>
-            <select id="sc-type">
-              <option value="Initial">คัดกรองครั้งแรก</option>
-              <option value="Reassessment">ประเมินซ้ำ (ติดตามผล)</option>
-              <option value="General">ตรวจทั่วไป</option>
-            </select>
-          </div>
-        </div>
-        <div id="sc-child-banner" style="margin-top:12px;"></div>
-        <div class="grid-2" style="margin-top:10px;">
-          <div>
-            <label>ช่วงอายุ DSPM</label>
-            <select id="sc-agegroup" onchange="renderStaffScreeningForm()"></select>
-          </div>
-          <div>
-            <label>หมายเหตุเพิ่มเติม</label>
-            <input type="text" id="sc-note" placeholder="ระบุข้อสังเกตหรือพฤติกรรมเด็ก" />
-          </div>
-        </div>
-        <input type="hidden" id="sc-source-followup" />
-      </div>
-
-      <div class="card">
-        <h3>ประเมินรายทักษะ (GM, FM, RL, EL, PS)</h3>
-        <div id="sc-skills-list"></div>
-        <div style="margin-top:14px;display:flex;gap:10px;align-items:center;">
-          <button class="btn btn-primary" onclick="saveStaffVisit()">💾 บันทึก Visit ใหม่</button>
-          <span id="sc-summary-preview" style="font-weight:600;"></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB: FOLLOW-UPS -->
-    <div id="tab-followups" class="tab-pane hidden">
-      <div class="page-header"><h2>ติดตามเด็กสงสัยล่าช้า & นัดหมาย</h2></div>
-      <div class="grid-4" id="fu-stats" style="margin-bottom:16px;"></div>
-      <div class="card">
-        <div class="grid-3" style="margin-bottom:12px;">
-          <input type="text" id="fu-search" placeholder="ค้นหาชื่อเด็ก..." oninput="renderFollowUpsTable()" />
-          <select id="fu-filter-status" onchange="renderFollowUpsTable()">
-            <option value="">ทุกสถานะ</option>
-            <option value="Pending">Pending: รอติดตาม</option>
-            <option value="Scheduled">Scheduled: นัดหมายแล้ว</option>
-            <option value="In Progress">In Progress: กำลังดำเนินการ</option>
-            <option value="Reassessment">Reassessment: รอประเมินซ้ำ</option>
-            <option value="Completed">Completed: เสร็จสิ้น</option>
-            <option value="Unreachable">Unreachable: ติดต่อไม่ได้</option>
-            <option value="Referred">Referred: ส่งต่อ</option>
-            <option value="Cancelled">Cancelled: ยกเลิก</option>
-          </select>
-          <button class="btn btn-outline" onclick="openNewFollowUpModal()">+ สร้างรายการติดตามใหม่</button>
-        </div>
-        <table>
-          <thead>
-            <tr><th>ชื่อเด็ก</th><th>Visit ต้นทาง</th><th>ด้านที่ติดตาม</th><th>วันนัดหมาย</th><th>สถานะ</th><th>จัดการ</th></tr>
-          </thead>
-          <tbody id="fu-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- TAB: REPORTS -->
-    <div id="tab-reports" class="tab-pane hidden">
-      <div class="page-header no-print">
-        <h2>รายงานภาพรวม & PDF รายบุคคล (A4)</h2>
-        <button class="btn btn-primary" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF A4</button>
-      </div>
-      <div class="card no-print">
-        <div class="grid-3">
-          <div><label>เลือกรูปแบบรายงาน</label>
-            <select id="rp-mode" onchange="renderReport()">
-              <option value="overview">รายงานภาพรวมหน่วยบริการ</option>
-              <option value="individual">รายงานรายบุคคลแนบแฟ้มเด็ก</option>
-            </select>
-          </div>
-          <div><label>เลือกเด็ก (กรณีรายบุคคล)</label><select id="rp-child" onchange="renderReport()"></select></div>
-          <div style="display:flex;align-items:end;"><button class="btn btn-outline" onclick="renderReport()">สร้างรายงาน</button></div>
-        </div>
-      </div>
-      <div class="card" id="report-output"></div>
-    </div>
-
-    <!-- TAB: DSPM MANUAL IMPORT -->
-    <div id="tab-import" class="tab-pane hidden">
-      <div class="page-header"><h2>นำเข้าข้อมูลคู่มือ DSPM (Master Data)</h2></div>
-      <div class="card">
-        <p style="color:var(--muted);margin-top:0;">
-          วางข้อมูล JSON ที่สกัดจากไฟล์ PDF คู่มือ DSPM เพื่อบันทึกลงตาราง <code>DSPM_Master</code> ใน Google Sheets
-        </p>
-        <textarea id="import-json" rows="9" placeholder='[{"AgeGroupCode":"9M","AgeGroupLabel":"9 เดือน","IsCriticalAge":true,"Domain":"GM","SkillNo":"1","SkillTitle":"...","Criteria":"...","HowToPromote":"..."}]'></textarea>
-        <div style="margin-top:10px;display:flex;gap:10px;">
-          <button class="btn btn-primary" onclick="doImportMaster(false)">นำเข้าเพิ่ม (Append)</button>
-          <button class="btn btn-danger" onclick="doImportMaster(true)">แทนที่ทั้งหมด (Replace All)</button>
-        </div>
-      </div>
-    </div>
+    <div id="parent-result-card" class="card hidden"></div>
   </main>
-</section>
 
-<!-- Modal Placeholder -->
-<div id="modal-root" class="hidden"></div>
-
-<script>
-  /** ======================== ตั้งค่าการเชื่อมต่อ Backend ======================== */
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbxZaQJC8XH_13hyvITk1_YGpv395j3l_fMuEW5XiSjmGodlD6yGI6hPPfgEWcAGCsT8/exec'; // <-- วาง Web app URL จากการ Deploy Code.gs
-
-  const AGE_GROUPS = [
-    { code: '0-1M', label: 'แรกเกิด–1 เดือน', minM: 0, maxM: 1, crit: false },
-    { code: '1-2M', label: '1–2 เดือน', minM: 1, maxM: 2, crit: false },
-    { code: '3-4M', label: '3–4 เดือน', minM: 3, maxM: 4, crit: false },
-    { code: '5-6M', label: '5–6 เดือน', minM: 5, maxM: 6, crit: false },
-    { code: '7-8M', label: '7–8 เดือน', minM: 7, maxM: 8, crit: false },
-    { code: '9M', label: '9 เดือน', minM: 9, maxM: 9, crit: true },
-    { code: '10-12M', label: '10–12 เดือน', minM: 10, maxM: 12, crit: false },
-    { code: '13-15M', label: '13–15 เดือน', minM: 13, maxM: 15, crit: false },
-    { code: '16-17M', label: '16–17 เดือน', minM: 16, maxM: 17, crit: false },
-    { code: '18M', label: '18 เดือน', minM: 18, maxM: 18, crit: true },
-    { code: '19-24M', label: '19–24 เดือน', minM: 19, maxM: 24, crit: false },
-    { code: '25-29M', label: '25–29 เดือน', minM: 25, maxM: 29, crit: false },
-    { code: '30M', label: '30 เดือน', minM: 30, maxM: 30, crit: true },
-    { code: '31-36M', label: '31–36 เดือน', minM: 31, maxM: 36, crit: false },
-    { code: '37-41M', label: '37–41 เดือน', minM: 37, maxM: 41, crit: false },
-    { code: '42M', label: '42 เดือน', minM: 42, maxM: 42, crit: true },
-    { code: '43-48M', label: '43–48 เดือน', minM: 43, maxM: 48, crit: false },
-    { code: '49-54M', label: '49–54 เดือน', minM: 49, maxM: 54, crit: false },
-    { code: '55-59M', label: '55–59 เดือน', minM: 55, maxM: 59, crit: false },
-    { code: '60M', label: '60 เดือน', minM: 60, maxM: 60, crit: true },
-    { code: '61-66M', label: '61–66 เดือน', minM: 61, maxM: 66, crit: false },
-    { code: '67-72M', label: '67–72 เดือน', minM: 67, maxM: 72, crit: false },
-    { code: '73-78M', label: '73–78 เดือน', minM: 73, maxM: 78, crit: false }
-  ];
-
-  const DOMAINS = ['GM', 'FM', 'RL', 'EL', 'PS'];
-  const DOMAIN_LABEL = {
-    GM: 'GM: กล้ามเนื้อมัดใหญ่', FM: 'FM: กล้ามเนื้อมัดเล็ก',
-    RL: 'RL: การเข้าใจภาษา', EL: 'EL: การใช้ภาษา', PS: 'PS: การช่วยเหลือตนเองและสังคม'
-  };
-
-  let state = { user: null, children: [], visits: [], followUps: [], staffs: [], master: [] };
-  let charts = {};
-
-  function toast(msg, type = '') {
-    const el = document.createElement('div');
-    el.className = 'toast ' + type;
-    el.textContent = msg;
-    document.getElementById('toast-container').appendChild(el);
-    setTimeout(() => el.remove(), 3500);
-  }
-
-  function maskCID(cid) {
-    const s = String(cid || '').replace(/\D/g, '');
-    if (s.length !== 13) return cid || '-';
-    return `${s[0]}-xxxx-xxxx${s[9]}-${s.slice(10,12)}-${s[12]}`;
-  }
-
-  function calcAge(dobStr, refStr) {
-    if (!dobStr) return { y: 0, m: 0, d: 0, totalMonths: 0 };
-    const dob = new Date(dobStr);
-    const ref = refStr ? new Date(refStr) : new Date();
-    let y = ref.getFullYear() - dob.getFullYear();
-    let m = ref.getMonth() - dob.getMonth();
-    let d = ref.getDate() - dob.getDate();
-    if (d < 0) { m--; d += new Date(ref.getFullYear(), ref.getMonth(), 0).getDate(); }
-    if (m < 0) { y--; m += 12; }
-    return { y: Math.max(0, y), m: Math.max(0, m), d: Math.max(0, d), totalMonths: Math.max(0, y * 12 + m) };
-  }
-
-  function recommendAgeGroup(totalMonths) {
-    const found = AGE_GROUPS.find(g => totalMonths >= g.minM && totalMonths <= g.maxM);
-    return found ? found.code : (totalMonths > 78 ? '73-78M' : '0-1M');
-  }
-
-  function getSkillsForAge(ageCode) {
-    const fromSheet = state.master.filter(it => it.AgeGroupCode === ageCode);
-    if (fromSheet.length) return fromSheet;
-    // โครงสร้างมาตรฐาน 5 ด้านกรณีรอ Import PDF คู่มือ
-    return DOMAINS.map((dm, idx) => ({
-      ItemID: `${ageCode}-${dm}-1`,
-      AgeGroupCode: ageCode,
-      Domain: dm,
-      SkillNo: idx + 1,
-      SkillTitle: `ทักษะด้าน ${DOMAIN_LABEL[dm]} (${ageCode})`,
-      Criteria: 'ประเมินตามคู่มือ DSPM ฉบับทางการ',
-      HowToPromote: 'ฝึกกระตุ้นพัฒนาการตามช่วงวัยอย่างสม่ำเสมอ'
-    }));
-  }
-
-  async function apiCall(payload) {
-    if (!GAS_URL || GAS_URL.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
-      toast('กรุณาตั้งค่า GAS_URL ใน index.html ก่อนใช้งานจริง', 'error');
-      return { ok: false, error: 'Missing GAS_URL' };
-    }
-    const res = await fetch(GAS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-    return await res.json();
-  }
-
-  /** ======================== INIT ======================== */
-  window.addEventListener('DOMContentLoaded', () => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-    const today = new Date().toISOString().slice(0, 10);
-    document.getElementById('p-evaldate').value = today;
-    document.getElementById('sc-date').value = today;
-
-    const opts = AGE_GROUPS.map(g => `<option value="${g.code}">${g.label}${g.crit ? ' ★' : ''}</option>`).join('');
-    document.getElementById('p-agegroup').innerHTML = opts;
-    document.getElementById('sc-agegroup').innerHTML = opts;
-    document.getElementById('f-age').innerHTML = '<option value="">ทุกช่วงอายุ</option>' + opts;
-    renderParentForm();
-  });
-
-  function switchRoot(id) {
-    ['view-parent', 'view-auth', 'view-staff'].forEach(v => document.getElementById(v).classList.add('hidden'));
-    document.getElementById(id).classList.remove('hidden');
-  }
-
-  function openStaffAuth() { switchRoot(state.user ? 'view-staff' : 'view-auth'); }
-
-  function toggleAuthBox(mode) {
-    ['login', 'register', 'reset'].forEach(m => document.getElementById(`auth-${m}-box`).classList.add('hidden'));
-    document.getElementById(`auth-${mode}-box`).classList.remove('hidden');
-  }
-
-  /** ======================== PARENT PORTAL ======================== */
-  function calcParentAge() {
-    const dob = document.getElementById('p-dob').value;
-    const ev = document.getElementById('p-evaldate').value;
-    if (!dob) return;
-    const age = calcAge(dob, ev);
-    const rec = recommendAgeGroup(age.totalMonths);
-    const grp = AGE_GROUPS.find(g => g.code === rec);
-    document.getElementById('p-agegroup').value = rec;
-    document.getElementById('p-age-info').innerHTML =
-      `<span class="badge b-info">อายุปัจจุบัน: ${age.y} ปี ${age.m} เดือน ${age.d} วัน</span> ` +
-      `<span class="badge ${grp.crit ? 'b-crit' : 'b-pass'}">แนะนำช่วงอายุ: ${grp.label}${grp.crit ? ' (ช่วงคัดกรองสำคัญ)' : ''}</span>`;
-    renderParentForm();
-  }
-
-  function renderParentForm() {
-    const code = document.getElementById('p-agegroup').value;
-    const skills = getSkillsForAge(code);
-    document.getElementById('p-skills-list').innerHTML = skills.map((s, i) => `
-      <div class="skill-row">
-        <div><strong>${s.Domain}</strong>: ${s.SkillTitle}<br><small style="color:var(--muted);">${s.Criteria || ''}</small></div>
-        <div class="radio-grp">
-          <label><input type="radio" name="p-q-${i}" value="ผ่าน" checked /> ผ่าน</label>
-          <label><input type="radio" name="p-q-${i}" value="ไม่ผ่าน" /> ไม่ผ่าน</label>
-        </div>
+  <!-- STAFF LOGIN -->
+  <section id="portal-login" class="auth-wrap hidden">
+    <div class="card">
+      <div class="card-header" style="justify-content:center;flex-direction:column;text-align:center;">
+        <div class="brand-badge" style="width:52px;height:52px;"><i data-lucide="lock-keyhole" class="icon-lg"></i></div>
+        <div class="card-title" style="font-size:18px;">เข้าสู่ระบบเจ้าหน้าที่ DSPM</div>
+        <div style="font-size:12.5px;color:var(--muted);">บัญชีเริ่มต้น: admin / 12345678</div>
       </div>
-    `).join('');
-    document.getElementById('p-result').innerHTML = '';
-  }
+      <form onsubmit="handleLoginSubmit(event)">
+        <div class="field">
+          <label>ชื่อผู้ใช้หรืออีเมล</label>
+          <input type="text" id="login-email" placeholder="admin หรืออีเมลเจ้าหน้าที่" required />
+        </div>
+        <div class="field">
+          <label>รหัสผ่าน</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
+          <i data-lucide="log-in" class="icon-sm"></i><span>เข้าสู่ระบบ</span>
+        </button>
+      </form>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+        <div class="field">
+          <label>URL Google Apps Script Web App (/exec)</label>
+          <input type="url" id="api-url-input" placeholder="https://script.google.com/macros/s/AKfycbxZaQJC8XH_13hyvITk1_YGpv395j3l_fMuEW5XiSjmGodlD6yGI6hPPfgEWcAGCsT8/exec" />
+        </div>
+        <button class="btn btn-sm" style="width:100%;" onclick="saveApiUrl()">
+          <i data-lucide="link" class="icon-sm"></i><span>บันทึก URL การเชื่อมต่อ API</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
-  function evaluateParentForm() {
-    const code = document.getElementById('p-agegroup').value;
-    const skills = getSkillsForAge(code);
-    const failed = [];
-    skills.forEach((s, i) => {
-      const checked = document.querySelector(`input[name="p-q-${i}"]:checked`);
-      if (checked && checked.value === 'ไม่ผ่าน') failed.push(s);
-    });
-    const box = document.getElementById('p-result');
-    if (failed.length === 0) {
-      box.innerHTML = `<div class="badge b-pass" style="font-size:14px;padding:8px 14px;">✅ ผลการประเมินเบื้องต้น: สมวัย (ผ่านทุกข้อ)</div>`;
-    } else {
-      box.innerHTML = `<div class="badge b-delay" style="font-size:14px;padding:8px 14px;">⚠️ พบ ${failed.length} ทักษะที่ยังไม่ผ่านเกณฑ์ — แนะนำส่งเสริมพัฒนาการและปรึกษาเจ้าหน้าที่สาธารณสุข</div>` +
-        `<ul style="margin-top:8px;">${failed.map(f => `<li><b>${f.Domain}</b>: ${f.HowToPromote || 'ฝึกกระตุ้นพัฒนาการต่อเนื่อง'}</li>`).join('')}</ul>`;
+  <!-- STAFF PORTAL -->
+  <div id="portal-staff" class="app-shell hidden">
+    <aside class="sidebar">
+      <button class="nav-item active" data-tab="dashboard" onclick="showTab('dashboard')">
+        <i data-lucide="layout-dashboard" class="icon-md"></i><span>แดชบอร์ด</span>
+      </button>
+      <button class="nav-item" data-tab="children" onclick="showTab('children')">
+        <i data-lucide="baby" class="icon-md"></i><span>ทะเบียนเด็ก</span>
+      </button>
+      <button class="nav-item" data-tab="screen" onclick="showTab('screen')">
+        <i data-lucide="clipboard-check" class="icon-md"></i><span>ประเมิน DSPM</span>
+      </button>
+      <button class="nav-item" data-tab="followup" onclick="showTab('followup')">
+        <i data-lucide="calendar-clock" class="icon-md"></i><span>ติดตาม/นัดหมาย</span>
+      </button>
+      <div class="nav-divider"></div>
+      <button class="nav-item" data-tab="import" onclick="showTab('import')">
+        <i data-lucide="database-zap" class="icon-md"></i><span>นำเข้าคู่มือ DSPM</span>
+      </button>
+      <button class="nav-item" onclick="doLogout()">
+        <i data-lucide="log-out" class="icon-md"></i><span>ออกจากระบบ</span>
+      </button>
+    </aside>
+
+    <main class="main-content">
+      <!-- Tab: Dashboard -->
+      <section id="tab-dashboard" class="tab-pane">
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div class="kpi-card">
+            <div class="kpi-icon"><i data-lucide="users" class="icon-lg"></i></div>
+            <div><div class="kpi-val" id="kpi-children">0</div><div class="kpi-lbl">เด็กในทะเบียน</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><i data-lucide="clipboard-list" class="icon-lg"></i></div>
+            <div><div class="kpi-val" id="kpi-visits">0</div><div class="kpi-lbl">ครั้งที่คัดกรอง</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background:#fef3c7;color:#d97706;"><i data-lucide="clock-alert" class="icon-lg"></i></div>
+            <div><div class="kpi-val" id="kpi-followups">0</div><div class="kpi-lbl">รอติดตาม/ประเมินซ้ำ</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background:#d1fae5;color:#059669;"><i data-lucide="book-check" class="icon-lg"></i></div>
+            <div><div class="kpi-val" id="kpi-master">0</div><div class="kpi-lbl">ข้อคู่มือ DSPM</div></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i data-lucide="bar-chart-3" class="icon-md"></i>สรุปผลรายด้าน (รวม GM+EF)</div></div>
+            <canvas id="chart-domains" height="220"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i data-lucide="pie-chart" class="icon-md"></i>สัดส่วนผลการคัดกรอง</div></div>
+            <canvas id="chart-overall" height="220"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Children -->
+      <section id="tab-children" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="user-plus" class="icon-md"></i>เพิ่ม / แก้ไขทะเบียนเด็ก</div>
+          </div>
+          <form onsubmit="saveChild(event)" class="grid-3">
+            <input type="hidden" id="child-id" />
+            <div class="field"><label>เลขบัตรประชาชน (13 หลัก)</label><input type="text" id="child-cid" maxlength="13" required /></div>
+            <div class="field"><label>ชื่อ</label><input type="text" id="child-fname" required /></div>
+            <div class="field"><label>นามสกุล</label><input type="text" id="child-lname" required /></div>
+            <div class="field"><label>เพศ</label><select id="child-gender"><option value="ชาย">ชาย</option><option value="หญิง">หญิง</option></select></div>
+            <div class="field"><label>วันเกิด</label><input type="date" id="child-dob" required /></div>
+            <div class="field"><label>ชื่อผู้ปกครอง</label><input type="text" id="child-parent" /></div>
+            <div class="field"><label>เบอร์โทร</label><input type="text" id="child-phone" /></div>
+            <div class="field" style="grid-column: span 2;"><label>ที่อยู่</label><input type="text" id="child-address" /></div>
+            <div style="grid-column: 1 / -1; display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn" onclick="resetChildForm()"><i data-lucide="rotate-ccw" class="icon-sm"></i><span>ล้างฟอร์ม</span></button>
+              <button type="submit" class="btn btn-primary"><i data-lucide="save" class="icon-sm"></i><span>บันทึกข้อมูลเด็ก</span></button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="list" class="icon-md"></i>รายชื่อเด็กในระบบ (ปกปิด CID ตาม PDPA)</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ชื่อ-สกุล</th><th>CID</th><th>วันเกิด</th><th>ผู้ปกครอง</th><th>จัดการ</th></tr></thead>
+              <tbody id="children-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Screen -->
+      <section id="tab-screen" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="clipboard-check" class="icon-md"></i>บันทึกการคัดกรอง DSPM</div>
+            <button class="btn btn-sm" onclick="exportScreenPDF()"><i data-lucide="file-down" class="icon-sm"></i><span>ส่งออก PDF</span></button>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>เลือกเด็ก</label>
+              <select id="screen-child" onchange="updateScreenAge()"></select>
+            </div>
+            <div class="field">
+              <label>วันที่ประเมิน</label>
+              <input type="date" id="screen-date" onchange="updateScreenAge()" />
+            </div>
+            <div class="field">
+              <label>ช่วงอายุ DSPM</label>
+              <input type="text" id="screen-age-display" readonly />
+            </div>
+          </div>
+          <div id="screen-skills-list"></div>
+          <div class="field">
+            <label>หมายเหตุ / คำแนะนำเพิ่มเติม</label>
+            <textarea id="screen-note" rows="2"></textarea>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveVisit()">
+              <i data-lucide="save" class="icon-sm"></i><span>บันทึกผลการคัดกรอง</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Follow-up -->
+      <section id="tab-followup" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i data-lucide="calendar-clock" class="icon-md"></i>รายการติดตามและนัดประเมินซ้ำ</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>เด็ก</th><th>ด้านที่ติดตาม</th><th>วันนัด</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead>
+              <tbody id="followup-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Import DSPM Master -->
+      <section id="tab-import" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="database-zap" class="icon-md"></i>นำเข้าข้อมูลคู่มือ DSPM (139 ข้อ / AG01–AG23)</div>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              <i data-lucide="upload" class="icon-sm"></i><span>เลือกไฟล์ .json</span>
+              <input type="file" accept=".json,application/json" class="hidden" onchange="handleImportFile(event)" />
+            </label>
+          </div>
+          <div class="field">
+            <label>วางเนื้อหา JSON ที่นี่ (ระบบจะตัดข้อความส่วนเกิน/BOM หน้า `[` และหลัง `]` ให้อัตโนมัติ)</label>
+            <textarea id="import-json" rows="10" placeholder='[{"ItemID":"DSPM-001","AgeGroupCode":"AG01",...}]'></textarea>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn" onclick="doImportMaster(false)">
+              <i data-lucide="plus-circle" class="icon-sm"></i><span>เพิ่มต่อท้าย (Append)</span>
+            </button>
+            <button class="btn btn-primary" onclick="doImportMaster(true)">
+              <i data-lucide="refresh-cw" class="icon-sm"></i><span>แทนที่ทั้งหมด (Replace All)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const AGE_GROUPS = [
+      { code: 'AG01', label: 'แรกเกิด–1 เดือน', minM: 0, maxM: 1, crit: false },
+      { code: 'AG02', label: '1–2 เดือน', minM: 1, maxM: 2, crit: false },
+      { code: 'AG03', label: '3–4 เดือน', minM: 3, maxM: 4, crit: false },
+      { code: 'AG04', label: '5–6 เดือน', minM: 5, maxM: 6, crit: false },
+      { code: 'AG05', label: '7–8 เดือน', minM: 7, maxM: 8, crit: false },
+      { code: 'AG06', label: '9 เดือน', minM: 9, maxM: 9, crit: true },
+      { code: 'AG07', label: '10–12 เดือน', minM: 10, maxM: 12, crit: false },
+      { code: 'AG08', label: '13–15 เดือน', minM: 13, maxM: 15, crit: false },
+      { code: 'AG09', label: '16–17 เดือน', minM: 16, maxM: 17, crit: false },
+      { code: 'AG10', label: '18 เดือน', minM: 18, maxM: 18, crit: true },
+      { code: 'AG11', label: '19–24 เดือน', minM: 19, maxM: 24, crit: false },
+      { code: 'AG12', label: '25–29 เดือน', minM: 25, maxM: 29, crit: false },
+      { code: 'AG13', label: '30 เดือน', minM: 30, maxM: 30, crit: true },
+      { code: 'AG14', label: '31–36 เดือน', minM: 31, maxM: 36, crit: false },
+      { code: 'AG15', label: '37–41 เดือน', minM: 37, maxM: 41, crit: false },
+      { code: 'AG16', label: '42 เดือน', minM: 42, maxM: 42, crit: true },
+      { code: 'AG17', label: '43–48 เดือน', minM: 43, maxM: 48, crit: false },
+      { code: 'AG18', label: '49–54 เดือน', minM: 49, maxM: 54, crit: false },
+      { code: 'AG19', label: '55–59 เดือน', minM: 55, maxM: 59, crit: false },
+      { code: 'AG20', label: '60 เดือน', minM: 60, maxM: 60, crit: true },
+      { code: 'AG21', label: '61–66 เดือน', minM: 61, maxM: 66, crit: false },
+      { code: 'AG22', label: '67–72 เดือน', minM: 67, maxM: 72, crit: false },
+      { code: 'AG23', label: '73–78 เดือน', minM: 73, maxM: 78, crit: false }
+    ];
+
+    const DOMAINS = ['GM', 'FM', 'RL', 'EL', 'PS', 'GM+EF'];
+    const DOMAIN_LABEL = {
+      GM: 'การเคลื่อนไหว',
+      FM: 'กล้ามเนื้อมัดเล็กและสติปัญญา',
+      RL: 'การเข้าใจภาษา',
+      EL: 'การใช้ภาษา',
+      PS: 'การช่วยเหลือตนเองและสังคม',
+      'GM+EF': 'การเคลื่อนไหวและ EF'
+    };
+
+    const state = {
+      apiUrl: localStorage.getItem('smart_dspm_api_url') || '',
+      user: null,
+      children: [],
+      visits: [],
+      followUps: [],
+      master: [],
+      charts: {}
+    };
+
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
     }
-  }
 
-  /** ======================== AUTH ======================== */
-  async function doLogin() {
-    const res = await apiCall({
-      action: 'login',
-      email: document.getElementById('login-email').value,
-      password: document.getElementById('login-pass').value
-    });
-    if (!res.ok) return toast(res.error || 'เข้าสู่ระบบไม่สำเร็จ', 'error');
-    state.user = res.user;
-    document.getElementById('staff-user-label').textContent = `${res.user.FullName} (${res.user.Role})`;
-    switchRoot('view-staff');
-    toast('เข้าสู่ระบบสำเร็จ', 'success');
-    await loadAllData();
-  }
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const iconMap = { success: 'check-circle-2', error: 'alert-circle', warning: 'alert-triangle', info: 'info' };
+      const colorMap = { success: '#10b981', error: '#ef4444', warning: '#f59e0b', info: '#087e83' };
+      const el = document.createElement('div');
+      el.className = `toast-item ${type}`;
+      el.innerHTML = `<i data-lucide="${iconMap[type] || 'info'}" style="width:20px;height:20px;color:${colorMap[type] || '#087e83'};flex-shrink:0;"></i><span>${message}</span>`;
+      container.appendChild(el);
+      refreshIcons();
+      setTimeout(() => el.remove(), 3500);
+    }
 
-  async function doRegister() {
-    const res = await apiCall({
-      action: 'register',
-      fullName: document.getElementById('reg-name').value,
-      email: document.getElementById('reg-email').value,
-      password: document.getElementById('reg-pass').value
-    });
-    if (!res.ok) return toast(res.error, 'error');
-    toast(res.message, 'success');
-    toggleAuthBox('login');
-  }
+    function saveApiUrl() {
+      const url = document.getElementById('api-url-input').value.trim();
+      if (!url) return showToast('กรุณากรอก URL Web App (/exec)', 'warning');
+      state.apiUrl = url;
+      localStorage.setItem('smart_dspm_api_url', url);
+      showToast('บันทึก URL การเชื่อมต่อ API เรียบร้อย', 'success');
+    }
 
-  async function doResetPassword() {
-    const res = await apiCall({ action: 'requestPasswordReset', email: document.getElementById('reset-email').value });
-    if (!res.ok) return toast(res.error, 'error');
-    toast(res.message, 'success');
-    toggleAuthBox('login');
-  }
+    async function apiCall(payload) {
+      if (!state.apiUrl) {
+        return { ok: false, error: 'กรุณาตั้งค่า URL Google Apps Script Web App (/exec) ก่อน' };
+      }
+      const res = await fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
 
-  function doLogout() {
-    state.user = null;
-    switchRoot('view-parent');
-    toast('ออกจากระบบเรียบร้อย');
-  }
+    function maskCID(cid) {
+      const d = String(cid || '').replace(/\D/g, '');
+      if (d.length !== 13) return d;
+      return `x-xxxx-xxxx${d.slice(9, 10)}-${d.slice(10, 12)}-${d.slice(12)}`;
+    }
 
-  /** ======================== NAVIGATION & DATA ======================== */
-  function showTab(tabId, btn) {
-    document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
-    document.getElementById('tab-' + tabId).classList.remove('hidden');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    if (tabId === 'dashboard') renderDashboard();
-    if (tabId === 'children') renderChildrenTable();
-    if (tabId === 'screening') populateChildSelects();
-    if (tabId === 'followups') renderFollowUpsTable();
-    if (tabId === 'reports') { populateChildSelects(); renderReport(); }
-  }
+    function calcAge(dobStr, refStr) {
+      if (!dobStr) return null;
+      const dob = new Date(dobStr);
+      const ref = refStr ? new Date(refStr) : new Date();
+      let y = ref.getFullYear() - dob.getFullYear();
+      let m = ref.getMonth() - dob.getMonth();
+      let d = ref.getDate() - dob.getDate();
+      if (d < 0) { m--; d += 30; }
+      if (m < 0) { y--; m += 12; }
+      const totalMonths = Math.max(0, y * 12 + m);
+      const ag = AGE_GROUPS.find(g => totalMonths >= g.minM && totalMonths <= g.maxM) || AGE_GROUPS[AGE_GROUPS.length - 1];
+      return { y, m, d, totalMonths, ag };
+    }
 
-  async function loadAllData() {
-    const res = await apiCall({ action: 'getAllData' });
-    if (!res.ok) return toast(res.error || 'โหลดข้อมูลไม่สำเร็จ', 'error');
-    state.children = res.children || [];
-    state.visits = res.visits || [];
-    state.followUps = res.followUps || [];
-    state.staffs = res.staffs || [];
-    state.master = res.master || [];
-    populateChildSelects();
-    renderDashboard();
-    renderChildrenTable();
-    renderFollowUpsTable();
-    toast('อัปเดตข้อมูลล่าสุดแล้ว', 'success');
-  }
+    function getSkillsForAge(ageCode) {
+      const fromSheet = state.master.filter(it => String(it.AgeGroupCode || it.AgeGroupID) === ageCode);
+      if (fromSheet.length) {
+        return fromSheet.map(it => ({
+          ItemID: it.ItemID || it.SkillID || '',
+          AgeGroupCode: it.AgeGroupCode || it.AgeGroupID || ageCode,
+          Domain: it.Domain || it.DomainCode || 'GM',
+          SkillTitle: it.SkillTitle || it.SkillName || '',
+          AssessmentMethod: it.AssessmentMethod || '',
+          Criteria: it.Criteria || it.PassCriteria || '',
+          HowToPromote: it.HowToPromote || it.TrainingMethod || '',
+          Equipment: it.Equipment || '',
+          PrintedPage: it.PrintedPage || ''
+        }));
+      }
+      return ['GM', 'FM', 'RL', 'EL', 'PS'].map(dm => ({
+        ItemID: `${ageCode}-${dm}`,
+        AgeGroupCode: ageCode,
+        Domain: dm,
+        SkillTitle: `ทักษะด้าน ${DOMAIN_LABEL[dm]} (${ageCode})`,
+        AssessmentMethod: '',
+        Criteria: 'กรุณานำเข้าข้อมูลคู่มือ DSPM 139 ข้อ ในเมนูนำเข้าคู่มือ DSPM',
+        HowToPromote: 'ฝึกกระตุ้นพัฒนาการตามช่วงวัยอย่างสม่ำเสมอ',
+        Equipment: '',
+        PrintedPage: ''
+      }));
+    }
 
-  function populateChildSelects() {
-    const opts = '<option value="">-- เลือกเด็ก --</option>' +
-      state.children.map(c => `<option value="${c.ChildID}">${c.FirstName} ${c.LastName} (${maskCID(c.CID)})</option>`).join('');
-    document.getElementById('sc-child').innerHTML = opts;
-    document.getElementById('rp-child').innerHTML = opts;
-  }
+    function renderSkillRows(containerId, prefix, ageCode) {
+      const skills = getSkillsForAge(ageCode);
+      document.getElementById(containerId).innerHTML = skills.map((s, i) => `
+        <div class="skill-row">
+          <div>
+            <span class="badge b-info">${s.Domain}</span>
+            <strong>${s.ItemID ? s.ItemID + ' · ' : ''}${s.SkillTitle}</strong>
+            ${s.PrintedPage ? `<span style="color:var(--muted);font-size:12px;"> (หน้า ${s.PrintedPage})</span>` : ''}
+            ${s.AssessmentMethod ? `<div style="font-size:12.5px;margin-top:4px;"><b>วิธีประเมิน:</b> ${s.AssessmentMethod}</div>` : ''}
+            ${s.Criteria ? `<div style="font-size:12.5px;color:var(--muted);"><b>เกณฑ์ผ่าน:</b> ${s.Criteria}</div>` : ''}
+            ${s.Equipment ? `<div style="font-size:12px;color:var(--muted);"><b>อุปกรณ์:</b> ${s.Equipment}</div>` : ''}
+          </div>
+          <div class="radio-grp">
+            <label><input type="radio" name="${prefix}-q-${i}" value="ผ่าน" checked /> ผ่าน</label>
+            <label><input type="radio" name="${prefix}-q-${i}" value="ไม่ผ่าน" /> ไม่ผ่าน</label>
+          </div>
+        </div>
+      `).join('');
+      refreshIcons();
+    }
 
-  /** ======================== DASHBOARD ======================== */
-  function renderDashboard() {
-    const fStart = document.getElementById('f-start').value;
-    const fEnd = document.getElementById('f-end').value;
-    const fAge = document.getElementById('f-age').value;
-    const fRes = document.getElementById('f-result').value;
+    function switchPortal(mode) {
+      document.getElementById('portal-parent').classList.toggle('hidden', mode !== 'parent');
+      document.getElementById('portal-login').classList.toggle('hidden', !(mode === 'staff' && !state.user));
+      document.getElementById('portal-staff').classList.toggle('hidden', !(mode === 'staff' && state.user));
+      refreshIcons();
+    }
 
-    const visits = state.visits.filter(v => {
-      const d = String(v.VisitDate || '').slice(0, 10);
-      if (fStart && d < fStart) return false;
-      if (fEnd && d > fEnd) return false;
-      if (fAge && v.DSPMAgeGroup !== fAge) return false;
-      if (fRes && v.OverallResult !== fRes) return false;
-      return true;
-    });
+    function showTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'dashboard') renderCharts();
+      refreshIcons();
+    }
 
-    const distinctChildren = new Set(visits.map(v => v.ChildID)).size;
-    const passCount = visits.filter(v => v.OverallResult === 'ผ่าน').length;
-    const delayCount = visits.filter(v => v.OverallResult === 'สงสัยล่าช้า').length;
-    const activeFU = state.followUps.filter(f => !['Completed', 'Cancelled'].includes(f.Status)).length;
-
-    document.getElementById('dash-stats').innerHTML = `
-      <div class="stat-card"><div class="stat-lbl">เด็กในทะเบียนทั้งหมด</div><div class="stat-val">${state.children.length}</div></div>
-      <div class="stat-card blue"><div class="stat-lbl">จำนวน Visit ที่คัดกรอง</div><div class="stat-val">${visits.length}</div></div>
-      <div class="stat-card blue"><div class="stat-lbl">เด็กที่ได้รับการคัดกรอง (ไม่ซ้ำ)</div><div class="stat-val">${distinctChildren}</div></div>
-      <div class="stat-card ok"><div class="stat-lbl">ผลผ่าน (Visit)</div><div class="stat-val">${passCount}</div></div>
-      <div class="stat-card danger"><div class="stat-lbl">สงสัยล่าช้า (Visit)</div><div class="stat-val">${delayCount}</div></div>
-      <div class="stat-card warn"><div class="stat-lbl">เด็กที่ต้องติดตาม</div><div class="stat-val">${activeFU}</div></div>
-    `;
-
-    // Charts
-    Object.values(charts).forEach(c => c.destroy());
-    charts.result = new Chart(document.getElementById('chartResult'), {
-      type: 'doughnut',
-      data: { labels: ['ผ่าน', 'สงสัยล่าช้า'], datasets: [{ data: [passCount, delayCount], backgroundColor: ['#16A34A', '#DC2626'] }] }
-    });
-
-    const byMonth = {};
-    visits.forEach(v => { const m = String(v.VisitDate || '').slice(0, 7); if (m) byMonth[m] = (byMonth[m] || 0) + 1; });
-    charts.monthly = new Chart(document.getElementById('chartMonthly'), {
-      type: 'line',
-      data: { labels: Object.keys(byMonth).sort(), datasets: [{ label: 'Visit', data: Object.keys(byMonth).sort().map(k => byMonth[k]), borderColor: '#0D6E6E', tension: 0.3 }] }
-    });
-
-    const domFail = { GM: 0, FM: 0, RL: 0, EL: 0, PS: 0 };
-    visits.forEach(v => {
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      if (!email || !password) return showToast('กรุณากรอกอีเมล/ชื่อผู้ใช้และรหัสผ่าน', 'warning');
+      showToast('กำลังตรวจสอบข้อมูลเข้าสู่ระบบ...', 'info');
       try {
-        JSON.parse(v.ItemsJSON || '[]').forEach(it => { if (it.result === 'ไม่ผ่าน' && domFail[it.domain] !== undefined) domFail[it.domain]++; });
-      } catch (e) {}
-    });
-    charts.domain = new Chart(document.getElementById('chartDomain'), {
-      type: 'bar',
-      data: { labels: DOMAINS, datasets: [{ label: 'จำนวนไม่ผ่านรายด้าน', data: DOMAINS.map(d => domFail[d]), backgroundColor: '#1D6FA5' }] }
-    });
+        const res = await apiCall({ action: 'login', email, password });
+        if (!res.ok) return showToast(res.error || 'เข้าสู่ระบบไม่สำเร็จ', 'error');
+        state.user = res.user;
+        document.getElementById('user-pill').textContent = res.user.FullName || res.user.Username;
+        document.getElementById('user-pill').classList.remove('hidden');
+        showToast(`ยินดีต้อนรับ ${res.user.FullName || res.user.Username}`, 'success');
+        await loadAllData();
+        switchPortal('staff');
+        showTab('dashboard');
+      } catch (err) {
+        showToast('เชื่อมต่อ API ไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
 
-    const fuMap = {};
-    state.followUps.forEach(f => { fuMap[f.Status] = (fuMap[f.Status] || 0) + 1; });
-    charts.follow = new Chart(document.getElementById('chartFollow'), {
-      type: 'bar',
-      data: { labels: Object.keys(fuMap), datasets: [{ label: 'จำนวนรายการ', data: Object.values(fuMap), backgroundColor: '#D97706' }] }
-    });
-  }
+    function doLogout() {
+      state.user = null;
+      document.getElementById('user-pill').classList.add('hidden');
+      showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+      switchPortal('parent');
+    }
 
-  /** ======================== CHILDREN ======================== */
-  function renderChildrenTable() {
-    const q = (document.getElementById('child-search').value || '').toLowerCase();
-    const list = state.children.filter(c =>
-      `${c.CID} ${c.FirstName} ${c.LastName}`.toLowerCase().includes(q)
-    );
-    document.getElementById('children-tbody').innerHTML = list.map(c => {
-      const age = calcAge(c.BirthDate);
-      return `<tr>
-        <td>${maskCID(c.CID)}</td>
-        <td><b>${c.FirstName} ${c.LastName}</b></td>
-        <td>${c.Gender || '-'}</td>
-        <td>${c.BirthDate}<br><small style="color:var(--muted);">${age.y} ปี ${age.m} ด. ${age.d} ว.</small></td>
-        <td>${c.ParentName || '-'}<br><small>${c.ParentPhone || ''}</small></td>
-        <td>
-          <button class="btn btn-outline btn-sm" onclick="viewChildProfile('${c.ChildID}')">โปรไฟล์</button>
-          <button class="btn btn-outline btn-sm" onclick="openChildModal('${c.ChildID}')">แก้ไข</button>
-        </td>
-      </tr>`;
-    }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">ยังไม่มีข้อมูลเด็กในทะเบียน</td></tr>';
-  }
+    async function loadAllData() {
+      try {
+        const res = await apiCall({ action: 'getAllData' });
+        if (!res.ok) return showToast(res.error || 'โหลดข้อมูลไม่สำเร็จ', 'error');
+        state.children = res.children || [];
+        state.visits = res.visits || [];
+        state.followUps = res.followUps || [];
+        state.master = res.master || [];
+        renderAll();
+      } catch (err) {
+        showToast('โหลดข้อมูลผิดพลาด: ' + err.message, 'error');
+      }
+    }
 
-  function viewChildProfile(childId) {
-    const c = state.children.find(x => x.ChildID === childId);
-    if (!c) return;
-    const vs = state.visits.filter(v => v.ChildID === childId);
-    const fs = state.followUps.filter(f => f.ChildID === childId);
-    const age = calcAge(c.BirthDate);
-    const box = document.getElementById('child-profile-box');
-    box.classList.remove('hidden');
-    box.innerHTML = `
-      <h3>โปรไฟล์เด็ก: ${c.FirstName} ${c.LastName} (${maskCID(c.CID)})</h3>
-      <p><b>วันเกิด:</b> ${c.BirthDate} | <b>อายุปัจจุบัน:</b> ${age.y} ปี ${age.m} เดือน ${age.d} วัน | <b>ผู้ปกครอง:</b> ${c.ParentName} (${c.ParentPhone})</p>
-      <h4>ประวัติการคัดกรอง (${vs.length} Visit)</h4>
-      <ul>${vs.map(v => `<li>${v.VisitDate} — ช่วง ${v.DSPMAgeGroup} — <span class="badge ${v.OverallResult === 'ผ่าน' ? 'b-pass' : 'b-delay'}">${v.OverallResult}</span></li>`).join('') || '<li>ยังไม่มีประวัติ</li>'}</ul>
-      <h4>ประวัติการติดตาม (${fs.length} รายการ)</h4>
-      <ul>${fs.map(f => `<li>นัด ${f.AppointmentDate || '-'} — ${f.Status} (${f.Reason})</li>`).join('') || '<li>ยังไม่มีรายการติดตาม</li>'}</ul>
-    `;
-  }
+    function renderAll() {
+      document.getElementById('kpi-children').textContent = state.children.length;
+      document.getElementById('kpi-visits').textContent = state.visits.length;
+      document.getElementById('kpi-followups').textContent = state.followUps.filter(f => f.Status !== 'Completed').length;
+      document.getElementById('kpi-master').textContent = state.master.length;
 
-  function openChildModal(childId = '') {
-    const c = state.children.find(x => x.ChildID === childId) || {};
-    const root = document.getElementById('modal-root');
-    root.classList.remove('hidden');
-    root.innerHTML = `<div class="modal-backdrop"><div class="modal">
-      <h3>${childId ? 'แก้ไขข้อมูลเด็ก' : 'ลงทะเบียนเด็กใหม่'}</h3>
-      <div class="grid-2">
-        <div><label>เลขบัตรประชาชน (13 หลัก)</label><input id="m-cid" value="${c.CID || ''}" /></div>
-        <div><label>เพศ</label><select id="m-gender"><option ${c.Gender==='ชาย'?'selected':''}>ชาย</option><option ${c.Gender==='หญิง'?'selected':''}>หญิง</option></select></div>
-        <div><label>ชื่อ</label><input id="m-fname" value="${c.FirstName || ''}" /></div>
-        <div><label>นามสกุล</label><input id="m-lname" value="${c.LastName || ''}" /></div>
-        <div><label>วันเดือนปีเกิด</label><input type="date" id="m-dob" value="${c.BirthDate || ''}" /></div>
-        <div><label>ชื่อผู้ปกครอง</label><input id="m-pname" value="${c.ParentName || ''}" /></div>
-        <div><label>เบอร์โทรผู้ปกครอง</label><input id="m-phone" value="${c.ParentPhone || ''}" /></div>
-        <div><label>ที่อยู่</label><input id="m-addr" value="${c.Address || ''}" /></div>
-      </div>
-      <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;">
-        <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="saveChild('${childId}')">บันทึก</button>
-      </div>
-    </div></div>`;
-  }
+      document.getElementById('children-tbody').innerHTML = state.children.map(c => `
+        <tr>
+          <td><strong>${c.FirstName} ${c.LastName}</strong></td>
+          <td>${maskCID(c.CID)}</td>
+          <td>${String(c.BirthDate || '').slice(0, 10)}</td>
+          <td>${c.ParentName || '-'}</td>
+          <td>
+            <button class="btn btn-sm" onclick="editChild('${c.ChildID}')">
+              <i data-lucide="pencil" class="icon-sm"></i><span>แก้ไข</span>
+            </button>
+          </td>
+        </tr>
+      `).join('');
 
-  function closeModal() { document.getElementById('modal-root').classList.add('hidden'); }
+      document.getElementById('screen-child').innerHTML = state.children.map(c =>
+        `<option value="${c.ChildID}">${c.FirstName} ${c.LastName} (${maskCID(c.CID)})</option>`
+      ).join('');
+      updateScreenAge();
 
-  async function saveChild(childId) {
-    const res = await apiCall({
-      action: 'saveChild',
-      ChildID: childId,
-      CID: document.getElementById('m-cid').value,
-      Gender: document.getElementById('m-gender').value,
-      FirstName: document.getElementById('m-fname').value,
-      LastName: document.getElementById('m-lname').value,
-      BirthDate: document.getElementById('m-dob').value,
-      ParentName: document.getElementById('m-pname').value,
-      ParentPhone: document.getElementById('m-phone').value,
-      Address: document.getElementById('m-addr').value,
-      StaffID: state.user?.UserID
-    });
-    if (!res.ok) return toast(res.error, 'error');
-    closeModal();
-    toast('บันทึกข้อมูลเด็กสำเร็จ', 'success');
-    await loadAllData();
-  }
+      document.getElementById('followup-tbody').innerHTML = state.followUps.map(f => {
+        const child = state.children.find(c => c.ChildID === f.ChildID);
+        return `
+          <tr>
+            <td>${child ? child.FirstName + ' ' + child.LastName : f.ChildID}</td>
+            <td>${f.Domains || '-'}</td>
+            <td>${f.AppointmentDate || '-'}</td>
+            <td><span class="badge ${f.Status === 'Completed' ? 'b-success' : 'b-warning'}">${f.Status}</span></td>
+            <td>
+              ${f.Status !== 'Completed' ? `<button class="btn btn-sm btn-success" onclick="markFollowUpDone('${f.FollowUpID}')"><i data-lucide="check" class="icon-sm"></i><span>เสร็จสิ้น</span></button>` : '-'}
+            </td>
+          </tr>`;
+      }).join('');
 
-  /** ======================== SCREENING ======================== */
-  function onSelectScreeningChild() {
-    const cid = document.getElementById('sc-child').value;
-    const vDate = document.getElementById('sc-date').value;
-    const c = state.children.find(x => x.ChildID === cid);
-    if (!c) return;
-    const age = calcAge(c.BirthDate, vDate);
-    const rec = recommendAgeGroup(age.totalMonths);
-    document.getElementById('sc-agegroup').value = rec;
-    document.getElementById('sc-child-banner').innerHTML =
-      `<span class="badge b-info">${c.FirstName} ${c.LastName} | อายุ ณ วันที่ตรวจ: ${age.y} ปี ${age.m} ด. ${age.d} ว.</span> ` +
-      `<span class="badge b-crit">แนะนำช่วง: ${rec}</span>`;
-    renderStaffScreeningForm();
-  }
+      renderCharts();
+      refreshIcons();
+    }
 
-  function renderStaffScreeningForm() {
-    const code = document.getElementById('sc-agegroup').value;
-    const skills = getSkillsForAge(code);
-    document.getElementById('sc-skills-list').innerHTML = skills.map((s, i) => `
-      <div class="skill-row">
-        <div><strong>${s.Domain}</strong>: ${s.SkillTitle}<br><small style="color:var(--muted);">${s.Criteria || ''}</small></div>
-        <div class="radio-grp">
-          <label><input type="radio" name="sc-q-${i}" value="ผ่าน" checked /> ผ่าน</label>
-          <label><input type="radio" name="sc-q-${i}" value="ไม่ผ่าน" /> ไม่ผ่าน</label>
-        </div>
-      </div>
-    `).join('');
-  }
+    function renderCharts() {
+      const ctxD = document.getElementById('chart-domains');
+      const ctxO = document.getElementById('chart-overall');
+      if (!ctxD || !ctxO || !window.Chart) return;
 
-  async function saveStaffVisit() {
-    const childId = document.getElementById('sc-child').value;
-    const c = state.children.find(x => x.ChildID === childId);
-    if (!c) return toast('กรุณาเลือกเด็กก่อนบันทึก', 'error');
+      const domainFail = { GM: 0, FM: 0, RL: 0, EL: 0, PS: 0, 'GM+EF': 0 };
+      let passCount = 0, failCount = 0;
+      state.visits.forEach(v => {
+        if (v.OverallResult === 'ผ่าน') passCount++; else failCount++;
+        try {
+          const items = JSON.parse(v.ItemsJSON || '[]');
+          items.forEach(it => {
+            if (it.Result === 'ไม่ผ่าน' && domainFail[it.Domain] !== undefined) domainFail[it.Domain]++;
+          });
+        } catch {}
+      });
 
-    const vDate = document.getElementById('sc-date').value;
-    const age = calcAge(c.BirthDate, vDate);
-    const code = document.getElementById('sc-agegroup').value;
-    const skills = getSkillsForAge(code);
-    const items = skills.map((s, i) => {
-      const val = document.querySelector(`input[name="sc-q-${i}"]:checked`)?.value || 'ผ่าน';
-      return { itemId: s.ItemID, domain: s.Domain, title: s.SkillTitle, result: val };
-    });
-    const failedDomains = [...new Set(items.filter(i => i.result === 'ไม่ผ่าน').map(i => i.domain))];
-    const overall = failedDomains.length > 0 ? 'สงสัยล่าช้า' : 'ผ่าน';
+      if (state.charts.domains) state.charts.domains.destroy();
+      state.charts.domains = new Chart(ctxD, {
+        type: 'bar',
+        data: {
+          labels: DOMAINS,
+          datasets: [{ label: 'ไม่ผ่าน (ข้อ)', data: DOMAINS.map(d => domainFail[d]), backgroundColor: '#087e83', borderRadius: 6 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
 
-    const res = await apiCall({
-      action: 'saveVisit',
-      ChildID: childId,
-      VisitDate: vDate,
-      AgeYears: age.y, AgeMonths: age.m, AgeDays: age.d,
-      DSPMAgeGroup: code,
-      ScreeningType: document.getElementById('sc-type').value,
-      OverallResult: overall,
-      FollowUpRequired: failedDomains.length > 0,
-      StaffID: state.user?.UserID,
-      Note: document.getElementById('sc-note').value,
-      Items: items,
-      SourceFollowUpID: document.getElementById('sc-source-followup').value
-    });
-    if (!res.ok) return toast(res.error, 'error');
-
-    // หากสงสัยล่าช้า สร้างรายการติดตามให้อัตโนมัติ
-    if (failedDomains.length > 0) {
-      await apiCall({
-        action: 'saveFollowUp',
-        ChildID: childId,
-        SourceVisitID: res.VisitID,
-        Reason: 'พบผลสงสัยล่าช้าจากการคัดกรอง',
-        Domains: failedDomains,
-        AssignedStaffID: state.user?.UserID,
-        Status: 'Pending'
+      if (state.charts.overall) state.charts.overall.destroy();
+      state.charts.overall = new Chart(ctxO, {
+        type: 'doughnut',
+        data: {
+          labels: ['สมวัย (ผ่าน)', 'สงสัยล่าช้า'],
+          datasets: [{ data: [passCount, failCount], backgroundColor: ['#10b981', '#f59e0b'] }]
+        },
+        options: { responsive: true }
       });
     }
-    document.getElementById('sc-source-followup').value = '';
-    toast(`บันทึก Visit ใหม่เรียบร้อย (ผล: ${overall})`, 'success');
-    await loadAllData();
-  }
 
-  /** ======================== FOLLOW-UPS ======================== */
-  function renderFollowUpsTable() {
-    const q = (document.getElementById('fu-search').value || '').toLowerCase();
-    const st = document.getElementById('fu-filter-status').value;
-    const today = new Date().toISOString().slice(0, 10);
-
-    const pending = state.followUps.filter(f => !['Completed', 'Cancelled'].includes(f.Status)).length;
-    const dueToday = state.followUps.filter(f => String(f.AppointmentDate).slice(0,10) === today).length;
-    const overdue = state.followUps.filter(f => f.AppointmentDate && String(f.AppointmentDate).slice(0,10) < today && !['Completed','Cancelled'].includes(f.Status)).length;
-    const completed = state.followUps.filter(f => f.Status === 'Completed').length;
-
-    document.getElementById('fu-stats').innerHTML = `
-      <div class="stat-card warn"><div class="stat-lbl">ต้องติดตามทั้งหมด</div><div class="stat-val">${pending}</div></div>
-      <div class="stat-card blue"><div class="stat-lbl">นัดหมายวันนี้</div><div class="stat-val">${dueToday}</div></div>
-      <div class="stat-card danger"><div class="stat-lbl">เกินกำหนดนัด</div><div class="stat-val">${overdue}</div></div>
-      <div class="stat-card ok"><div class="stat-lbl">ติดตามเสร็จสิ้น</div><div class="stat-val">${completed}</div></div>
-    `;
-
-    const rows = state.followUps.filter(f => {
-      const c = state.children.find(x => x.ChildID === f.ChildID);
-      const name = c ? `${c.FirstName} ${c.LastName}` : '';
-      if (q && !name.toLowerCase().includes(q)) return false;
-      if (st && f.Status !== st) return false;
-      return true;
-    });
-
-    document.getElementById('fu-tbody').innerHTML = rows.map(f => {
-      const c = state.children.find(x => x.ChildID === f.ChildID);
-      return `<tr>
-        <td><b>${c ? c.FirstName + ' ' + c.LastName : f.ChildID}</b></td>
-        <td><small>${f.SourceVisitID}</small></td>
-        <td>${f.Domains || '-'}</td>
-        <td>${f.AppointmentDate || '-'}</td>
-        <td><span class="badge b-info">${f.Status}</span></td>
-        <td>
-          <button class="btn btn-primary btn-sm" onclick="startReassess('${f.FollowUpID}','${f.ChildID}')">ประเมินซ้ำ</button>
-          <button class="btn btn-outline btn-sm" onclick="openUpdateFUModal('${f.FollowUpID}')">อัปเดตสถานะ</button>
-        </td>
-      </tr>`;
-    }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">ไม่มีรายการติดตาม</td></tr>';
-  }
-
-  function startReassess(fuId, childId) {
-    showTab('screening');
-    document.getElementById('sc-child').value = childId;
-    document.getElementById('sc-type').value = 'Reassessment';
-    document.getElementById('sc-source-followup').value = fuId;
-    onSelectScreeningChild();
-    toast('เปิดโหมดประเมินซ้ำ (จะสร้าง Visit ใหม่ไม่ทับ Visit เดิม)');
-  }
-
-  function openNewFollowUpModal() {
-    const opts = state.children.map(c => `<option value="${c.ChildID}">${c.FirstName} ${c.LastName}</option>`).join('');
-    const root = document.getElementById('modal-root');
-    root.classList.remove('hidden');
-    root.innerHTML = `<div class="modal-backdrop"><div class="modal">
-      <h3>สร้างรายการติดตาม/นัดหมาย</h3>
-      <div style="margin-bottom:10px;"><label>เลือกเด็ก</label><select id="nfu-child">${opts}</select></div>
-      <div style="margin-bottom:10px;"><label>สาเหตุที่ติดตาม</label><input id="nfu-reason" placeholder="เช่น ส่งเสริมพัฒนาการ / นัดประเมินซ้ำ" /></div>
-      <div style="margin-bottom:10px;"><label>วันนัดหมาย</label><input type="date" id="nfu-date" /></div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;">
-        <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="saveNewFU()">บันทึก</button>
-      </div>
-    </div></div>`;
-  }
-
-  async function saveNewFU() {
-    const res = await apiCall({
-      action: 'saveFollowUp',
-      ChildID: document.getElementById('nfu-child').value,
-      SourceVisitID: 'MANUAL',
-      Reason: document.getElementById('nfu-reason').value,
-      AppointmentDate: document.getElementById('nfu-date').value,
-      AssignedStaffID: state.user?.UserID,
-      Status: 'Scheduled'
-    });
-    if (!res.ok) return toast(res.error, 'error');
-    closeModal();
-    toast('สร้างนัดหมายเรียบร้อย', 'success');
-    await loadAllData();
-  }
-
-  function openUpdateFUModal(fuId) {
-    const f = state.followUps.find(x => x.FollowUpID === fuId);
-    const root = document.getElementById('modal-root');
-    root.classList.remove('hidden');
-    root.innerHTML = `<div class="modal-backdrop"><div class="modal">
-      <h3>อัปเดตสถานะการติดตาม</h3>
-      <div style="margin-bottom:10px;"><label>สถานะ</label>
-        <select id="ufu-status">
-          ${['Pending','Scheduled','In Progress','Reassessment','Completed','Unreachable','Referred','Cancelled']
-            .map(s => `<option ${f.Status===s?'selected':''}>${s}</option>`).join('')}
-        </select>
-      </div>
-      <div style="margin-bottom:10px;"><label>วันนัดหมายใหม่</label><input type="date" id="ufu-date" value="${String(f.AppointmentDate||'').slice(0,10)}" /></div>
-      <div style="margin-bottom:10px;"><label>ผลการติดตาม</label><textarea id="ufu-note">${f.ResultNote||''}</textarea></div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;">
-        <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="saveUpdateFU('${fuId}')">บันทึก</button>
-      </div>
-    </div></div>`;
-  }
-
-  async function saveUpdateFU(fuId) {
-    const res = await apiCall({
-      action: 'updateFollowUpStatus',
-      FollowUpID: fuId,
-      Status: document.getElementById('ufu-status').value,
-      AppointmentDate: document.getElementById('ufu-date').value,
-      ResultNote: document.getElementById('ufu-note').value,
-      StaffID: state.user?.UserID
-    });
-    if (!res.ok) return toast(res.error, 'error');
-    closeModal();
-    toast('อัปเดตสถานะสำเร็จ', 'success');
-    await loadAllData();
-  }
-
-  /** ======================== REPORTS (A4 PRINT / PDF) ======================== */
-  function renderReport() {
-    const mode = document.getElementById('rp-mode').value;
-    const out = document.getElementById('report-output');
-    if (mode === 'overview') {
-      const distinct = new Set(state.visits.map(v => v.ChildID)).size;
-      const pass = state.visits.filter(v => v.OverallResult === 'ผ่าน').length;
-      const delay = state.visits.filter(v => v.OverallResult === 'สงสัยล่าช้า').length;
-      out.innerHTML = `
-        <h2 style="text-align:center;color:var(--primary-dark);">รายงานภาพรวมการคัดกรองพัฒนาการเด็ก (Smart DSPM)</h2>
-        <p style="text-align:center;color:var(--muted);">พิมพ์เมื่อ: ${new Date().toLocaleDateString('th-TH')}</p>
-        <table>
-          <tr><th>ตัวชี้วัด</th><th>จำนวน</th></tr>
-          <tr><td>เด็กในทะเบียนทั้งหมด</td><td>${state.children.length} คน</td></tr>
-          <tr><td>จำนวนเด็กที่ได้รับการคัดกรอง (ไม่ซ้ำ)</td><td>${distinct} คน</td></tr>
-          <tr><td>จำนวน Visit ทั้งหมด</td><td>${state.visits.length} ครั้ง</td></tr>
-          <tr><td>ผลผ่าน</td><td>${pass} ครั้ง (${state.visits.length ? ((pass/state.visits.length)*100).toFixed(1) : 0}%)</td></tr>
-          <tr><td>ผลสงสัยล่าช้า</td><td>${delay} ครั้ง (${state.visits.length ? ((delay/state.visits.length)*100).toFixed(1) : 0}%)</td></tr>
-        </table>
-        <div style="margin-top:40px;text-align:right;">ลงชื่อ ............................................. ผู้รายงาน<br>(${state.user?.FullName || 'เจ้าหน้าที่'})</div>
-      `;
-    } else {
-      const childId = document.getElementById('rp-child').value;
-      const c = state.children.find(x => x.ChildID === childId);
-      if (!c) { out.innerHTML = '<p style="color:var(--muted);">กรุณาเลือกเด็กเพื่อดูรายงานรายบุคคล</p>'; return; }
-      const vs = state.visits.filter(v => v.ChildID === childId);
-      out.innerHTML = `
-        <h2 style="text-align:center;color:var(--primary-dark);">รายงานผลการคัดกรองพัฒนาการเด็กรายบุคคล (แนบแฟ้มเด็ก)</h2>
-        <p><b>ชื่อ-นามสกุล:</b> ${c.FirstName} ${c.LastName} | <b>CID:</b> ${maskCID(c.CID)} | <b>วันเกิด:</b> ${c.BirthDate}</p>
-        <p><b>ผู้ปกครอง:</b> ${c.ParentName || '-'} | <b>โทรศัพท์:</b> ${c.ParentPhone || '-'}</p>
-        <table>
-          <thead><tr><th>วันที่ตรวจ</th><th>ช่วงอายุ DSPM</th><th>ประเภท</th><th>ผลการคัดกรอง</th><th>หมายเหตุ</th></tr></thead>
-          <tbody>${vs.map(v => `<tr><td>${v.VisitDate}</td><td>${v.DSPMAgeGroup}</td><td>${v.ScreeningType}</td><td>${v.OverallResult}</td><td>${v.Note || '-'}</td></tr>`).join('') || '<tr><td colspan="5">ยังไม่มีประวัติ</td></tr>'}</tbody>
-        </table>
-        <div style="margin-top:45px;display:flex;justify-content:space-between;">
-          <div>ลงชื่อ ............................................. ผู้ปกครอง</div>
-          <div>ลงชื่อ ............................................. เจ้าหน้าที่ผู้ตรวจ</div>
-        </div>
-      `;
+    function resetChildForm() {
+      ['child-id', 'child-cid', 'child-fname', 'child-lname', 'child-dob', 'child-parent', 'child-phone', 'child-address'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
     }
-  }
 
-  /** ======================== MASTER IMPORT ======================== */
-  async function doImportMaster(replaceAll) {
-    try {
-      const items = JSON.parse(document.getElementById('import-json').value);
-      const res = await apiCall({ action: 'importDSPMMaster', items, replaceAll });
-      if (!res.ok) return toast(res.error, 'error');
-      toast(`นำเข้าคู่มือ DSPM สำเร็จ ${res.count} รายการ`, 'success');
+    function editChild(id) {
+      const c = state.children.find(x => x.ChildID === id);
+      if (!c) return;
+      document.getElementById('child-id').value = c.ChildID;
+      document.getElementById('child-cid').value = String(c.CID || '').replace(/^'/, '');
+      document.getElementById('child-fname').value = c.FirstName || '';
+      document.getElementById('child-lname').value = c.LastName || '';
+      document.getElementById('child-gender').value = c.Gender || 'ชาย';
+      document.getElementById('child-dob').value = String(c.BirthDate || '').slice(0, 10);
+      document.getElementById('child-parent').value = c.ParentName || '';
+      document.getElementById('child-phone').value = c.ParentPhone || '';
+      document.getElementById('child-address').value = c.Address || '';
+      showToast('โหลดข้อมูลเด็กเข้าฟอร์มแก้ไขแล้ว', 'info');
+    }
+
+    async function saveChild(e) {
+      e.preventDefault();
+      const payload = {
+        action: 'saveChild',
+        ChildID: document.getElementById('child-id').value,
+        CID: document.getElementById('child-cid').value,
+        FirstName: document.getElementById('child-fname').value.trim(),
+        LastName: document.getElementById('child-lname').value.trim(),
+        Gender: document.getElementById('child-gender').value,
+        BirthDate: document.getElementById('child-dob').value,
+        ParentName: document.getElementById('child-parent').value.trim(),
+        ParentPhone: document.getElementById('child-phone').value.trim(),
+        Address: document.getElementById('child-address').value.trim(),
+        StaffID: state.user?.UserID || ''
+      };
+      const res = await apiCall(payload);
+      if (!res.ok) return showToast(res.error || 'บันทึกไม่สำเร็จ', 'error');
+      showToast('บันทึกข้อมูลเด็กเรียบร้อยแล้ว', 'success');
+      resetChildForm();
       await loadAllData();
-    } catch (e) {
-      toast('รูปแบบ JSON ไม่ถูกต้อง: ' + e.message, 'error');
     }
-  }
-</script>
+
+    function updateParentAge() {
+      const dob = document.getElementById('parent-dob').value;
+      const ref = document.getElementById('parent-visit-date').value;
+      const info = calcAge(dob, ref);
+      if (!info) return;
+      document.getElementById('parent-age-display').value = `${info.ag.code} (${info.ag.label}) — ${info.y} ปี ${info.m} เดือน`;
+      document.getElementById('parent-crit-banner').classList.toggle('hidden', !info.ag.crit);
+      renderSkillRows('parent-skills-list', 'parent', info.ag.code);
+    }
+
+    function evaluateParentForm() {
+      const dob = document.getElementById('parent-dob').value;
+      const ref = document.getElementById('parent-visit-date').value;
+      const info = calcAge(dob, ref);
+      if (!info) return showToast('กรุณาเลือกวันเดือนปีเกิดก่อนประเมิน', 'warning');
+      const skills = getSkillsForAge(info.ag.code);
+      const failed = skills.filter((_, i) => {
+        const checked = document.querySelector(`input[name="parent-q-${i}"]:checked`);
+        return checked && checked.value === 'ไม่ผ่าน';
+      });
+      const card = document.getElementById('parent-result-card');
+      card.classList.remove('hidden');
+      if (!failed.length) {
+        card.innerHTML = `<div class="card-title" style="color:var(--success);"><i data-lucide="check-circle-2" class="icon-md"></i>ผลการประเมินเบื้องต้น: สมวัย</div><p style="margin-top:6px;">เด็กทำได้ครบทั้ง ${skills.length} ข้อในช่วงวัย ${info.ag.code} (${info.ag.label})</p>`;
+        showToast('ผลการประเมินเบื้องต้น: สมวัย', 'success');
+      } else {
+        card.innerHTML = `<div class="card-title" style="color:var(--warning);"><i data-lucide="alert-triangle" class="icon-md"></i>พบทักษะที่ควรฝึกเพิ่ม ${failed.length} ข้อ</div>` +
+          failed.map(f => `<div style="margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:10px;"><b>[${f.Domain}] ${f.SkillTitle}</b><div style="font-size:13px;color:var(--muted);margin-top:3px;">คำแนะนำ: ${f.HowToPromote}</div></div>`).join('');
+        showToast(`พบทักษะที่ควรฝึกเพิ่มเติม ${failed.length} ข้อ`, 'warning');
+      }
+      refreshIcons();
+    }
+
+    function updateScreenAge() {
+      const childId = document.getElementById('screen-child').value;
+      const child = state.children.find(c => c.ChildID === childId);
+      const ref = document.getElementById('screen-date').value;
+      if (!child) return;
+      const info = calcAge(String(child.BirthDate).slice(0, 10), ref);
+      if (!info) return;
+      document.getElementById('screen-age-display').value = `${info.ag.code} (${info.ag.label})`;
+      renderSkillRows('screen-skills-list', 'screen', info.ag.code);
+    }
+
+    async function saveVisit() {
+      const childId = document.getElementById('screen-child').value;
+      const child = state.children.find(c => c.ChildID === childId);
+      if (!child) return showToast('กรุณาเลือกเด็กที่ต้องการประเมิน', 'warning');
+      const ref = document.getElementById('screen-date').value;
+      const info = calcAge(String(child.BirthDate).slice(0, 10), ref);
+      const skills = getSkillsForAge(info.ag.code);
+      const items = skills.map((s, i) => ({
+        ItemID: s.ItemID,
+        Domain: s.Domain,
+        SkillTitle: s.SkillTitle,
+        Result: document.querySelector(`input[name="screen-q-${i}"]:checked`)?.value || 'ผ่าน'
+      }));
+      const failed = items.filter(it => it.Result === 'ไม่ผ่าน');
+      const overall = failed.length ? 'สงสัยล่าช้า' : 'ผ่าน';
+      const res = await apiCall({
+        action: 'saveVisit',
+        ChildID: childId,
+        VisitDate: ref,
+        AgeYears: info.y,
+        AgeMonths: info.m,
+        AgeDays: info.d,
+        DSPMAgeGroup: info.ag.code,
+        OverallResult: overall,
+        FollowUpRequired: failed.length > 0,
+        StaffID: state.user?.UserID || '',
+        Note: document.getElementById('screen-note').value.trim(),
+        Items: items
+      });
+      if (!res.ok) return showToast(res.error || 'บันทึกผลไม่สำเร็จ', 'error');
+      showToast(`บันทึกผลการคัดกรองสำเร็จ (${overall})`, overall === 'ผ่าน' ? 'success' : 'warning');
+      await loadAllData();
+    }
+
+    async function markFollowUpDone(id) {
+      const res = await apiCall({ action: 'updateFollowUpStatus', FollowUpID: id, Status: 'Completed', StaffID: state.user?.UserID || '' });
+      if (!res.ok) return showToast(res.error || 'อัปเดตสถานะไม่สำเร็จ', 'error');
+      showToast('อัปเดตสถานะการติดตามเสร็จสิ้นแล้ว', 'success');
+      await loadAllData();
+    }
+
+    function parseJsonClean(rawText) {
+      let clean = String(rawText || '').replace(/^\uFEFF/, '').trim();
+      const firstBracket = clean.indexOf('[');
+      const lastBracket = clean.lastIndexOf(']');
+      if (firstBracket !== -1 && lastBracket !== -1 && lastBracket > firstBracket) {
+        clean = clean.slice(firstBracket, lastBracket + 1);
+      }
+      return JSON.parse(clean);
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('import-json').value = reader.result;
+        showToast(`โหลดไฟล์ ${file.name} เรียบร้อย กดนำเข้าได้เลย`, 'info');
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    async function doImportMaster(replaceAll) {
+      try {
+        const raw = document.getElementById('import-json').value;
+        const items = parseJsonClean(raw);
+        if (!Array.isArray(items) || !items.length) {
+          return showToast('ต้องเป็น JSON Array ที่มีข้อมูลอย่างน้อย 1 รายการ', 'error');
+        }
+        const chunkSize = 50;
+        let total = 0;
+        showToast(`กำลังนำเข้าข้อมูล ${items.length} รายการ...`, 'info');
+        for (let i = 0; i < items.length; i += chunkSize) {
+          const chunk = items.slice(i, i + chunkSize);
+          const res = await apiCall({
+            action: 'importDSPMMaster',
+            items: chunk,
+            replaceAll: replaceAll && i === 0
+          });
+          if (!res.ok) return showToast(res.error || 'นำเข้าไม่สำเร็จ', 'error');
+          total += res.count || chunk.length;
+        }
+        showToast(`นำเข้าคู่มือ DSPM สำเร็จ ${total} รายการ`, 'success');
+        await loadAllData();
+      } catch (e) {
+        showToast('รูปแบบ JSON ไม่ถูกต้อง: ' + e.message, 'error');
+      }
+    }
+
+    async function exportScreenPDF() {
+      const el = document.getElementById('tab-screen');
+      if (!el || !window.html2canvas || !window.jspdf) return showToast('ไม่สามารถสร้าง PDF ได้ในขณะนี้', 'error');
+      showToast('กำลังสร้างไฟล์ PDF...', 'info');
+      const canvas = await html2canvas(el, { scale: 2 });
+      const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
+      const w = 190;
+      const h = (canvas.height * w) / canvas.width;
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, w, Math.min(h, 277));
+      pdf.save('smart-dspm-report.pdf');
+      showToast('ดาวน์โหลดรายงาน PDF สำเร็จ', 'success');
+    }
+
+    // Init
+    (function init() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('parent-visit-date').value = today;
+      document.getElementById('screen-date').value = today;
+      document.getElementById('api-url-input').value = state.apiUrl;
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+      refreshIcons();
+    })();
+  </script>
 </body>
 </html>
+
+function parseJsonClean(rawText) {
+  let clean = String(rawText || '').replace(/^\uFEFF/, '').trim();
+  // ลบ citation tag ที่อาจติดมาจากการก๊อปข้อความในแชท
+  clean = clean.replace(/\s*\[cite:[^\]]*\]/g, '');
+  const firstBracket = clean.indexOf('[');
+  const lastBracket = clean.lastIndexOf(']');
+  if (firstBracket === -1 || lastBracket === -1 || lastBracket <= firstBracket) {
+    throw new Error('ไม่พบขอบเขต JSON Array ([...])');
+  }
+  clean = clean.slice(firstBracket, lastBracket + 1);
+  return JSON.parse(clean);
+}
+
+function showJsonErrorDetail(rawText, err) {
+  const match = String(err.message || '').match(/position (\d+)/i);
+  if (!match) return showToast('รูปแบบ JSON ไม่ถูกต้อง: ' + err.message, 'error');
+  const pos = Number(match[1]);
+  const snippet = String(rawText || '').slice(Math.max(0, pos - 80), pos + 80).replace(/\s+/g, ' ');
+  console.error('JSON Error Snippet:', snippet);
+  showToast(`JSON ผิดที่ตำแหน่ง ${pos}: ตรวจสอบข้อความรอบๆ "${snippet.slice(0, 45)}..."`, 'error');
+}
+
+async function doImportMaster(replaceAll) {
+  const raw = document.getElementById('import-json').value;
+  try {
+    const items = parseJsonClean(raw);
+    if (!Array.isArray(items) || !items.length) {
+      return showToast('ต้องเป็น JSON Array ที่มีข้อมูลอย่างน้อย 1 รายการ', 'error');
+    }
+    const chunkSize = 50;
+    let total = 0;
+    showToast(`กำลังนำเข้าข้อมูล ${items.length} รายการ...`, 'info');
+    for (let i = 0; i < items.length; i += chunkSize) {
+      const chunk = items.slice(i, i + chunkSize);
+      const res = await apiCall({
+        action: 'importDSPMMaster',
+        items: chunk,
+        replaceAll: replaceAll && i === 0
+      });
+      if (!res.ok) return showToast(res.error || 'นำเข้าไม่สำเร็จ', 'error');
+      total += res.count || chunk.length;
+    }
+    showToast(`นำเข้าคู่มือ DSPM สำเร็จ ${total} รายการ`, 'success');
+    await loadAllData();
+  } catch (e) {
+    showJsonErrorDetail(raw, e);
+  }
+}
