@@ -444,9 +444,9 @@
           </div>
           <div class="card">
             <div class="card-header"><div class="card-title"><i data-lucide="link" class="icon-md"></i>เชื่อมต่อ Google Apps Script (/exec)</div></div>
-            <div class="field"><label>URL Web App (/exec)</label><input type="url" id="api-url-settings" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+            <div class="field"><label>URL Web App (/exec)</label><input type="url" id="-url-settings" placeholder="https://script.google.com/macros/s/.../exec" /></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-primary" onclick="saveApiUrl()"><i data-lucide="save" class="icon-sm"></i><span>บันทึก URL</span></button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="saveUrl()"><i data-lucide="save" class="icon-sm"></i><span>บันทึก URL</span></button>
               <button type="button" class="btn btn-sm" onclick="loadAllData(true)"><i data-lucide="refresh-cw" class="icon-sm"></i><span>ทดสอบและซิงก์ข้อมูล</span></button>
             </div>
           </div>
@@ -508,7 +508,7 @@
     const DOMAIN_LABEL = { GM: 'การเคลื่อนไหว', FM: 'กล้ามเนื้อมัดเล็กและสติปัญญา', RL: 'การเข้าใจภาษา', EL: 'การใช้ภาษา', PS: 'การช่วยเหลือตนเองและสังคม', 'GM+EF': 'การเคลื่อนไหวและ EF' };
 
     const DEFAULT_LOGO = './icon-512.png';
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/ใส่รหัส_DEPLOYMENT_ID_ของคุณ/exec';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxZaQJC8XH_13hyvITk1_YGpv395j3l_fMuEW5XiSjmGodlD6yGI6hPPfgEWcAGCsT8/exec';
     let deferredInstallPrompt = null;
     let lastAgeAlertKey = '';
     let screenAgeMode = 'auto';
